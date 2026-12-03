@@ -30,18 +30,7 @@ The collection preserves a software snapshot. Device calibration, arena maps, in
 
 ## Competition hardware
 
-The hardware record combines the team's design paper with the final computing and arm configuration confirmed by the team for this edition.
-
-### Computing and perception
-
-| Component | Configuration | Responsibility |
-| --- | --- | --- |
-| Intel NUC | 11th-generation Intel Core i3; 16 GB RAM | Base navigation, Interaction coordination, microphone capture, voice activity detection and speech output |
-| Jetson Pandora | 8 GB memory | Perception and inference services for Whisper and Qwen |
-| RGB-D camera | Intel RealSense | Color/depth observations for people, objects and obstacle processing |
-| 2D laser scanner | SLAMTEC RPLIDAR C1 | Planar ranging for mapping, localization and navigation |
-
-The documented software baseline is Ubuntu 22.04, ROS 2 Humble and Python 3.10. The archived launches distribute processing between the NUC and Pandora over the robot's local network. An animated face provides visual feedback, while microphone and speaker devices support spoken interaction.
+The mechanical and power specifications below follow the team’s design paper. The team also confirmed the use of OpenArm-based arms for this edition.
 
 ### Mechanical platform, control and power
 
@@ -65,13 +54,13 @@ The capsule includes the Arduino sketch tracked by the team. Its dual-arm config
 
 ## System architecture
 
-The diagram summarizes the distribution in the archived launch files. Physical device models are recorded in the hardware section above.
+The diagram summarizes the software distribution in the archived launch files.
 
 ```mermaid
 flowchart LR
-    MIC[Microphone] --> NUC["Intel NUC · i3 / 16 GB<br/>Interaction, VAD, TTS and navigation"]
+    MIC[Microphone] --> NUC["Intel NUC<br/>Interaction, VAD, TTS and navigation"]
     NUC --> SPEAKER[Speaker]
-    CAMERA[RGB-D camera] --> PANDORA["Jetson Pandora · 8 GB<br/>Perception, Whisper and Qwen"]
+    CAMERA[RGB-D camera] --> PANDORA["Pandora<br/>Perception, Whisper and Qwen"]
     LIDAR[2D LiDAR] --> NUC
     NUC <-->|"ROS 2 / HTTP"| PANDORA
     NUC --> FACE["Face host and display"]
