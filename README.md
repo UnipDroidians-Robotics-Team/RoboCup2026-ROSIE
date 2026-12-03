@@ -14,11 +14,11 @@ ROSIE is a service robot developed to navigate indoor environments, perceive peo
 | Category | RoboCup@Home |
 | Venue | Centro de Convenções de João Pessoa, Paraíba, Brazil |
 | Event dates | November 23–29, 2026 |
-| Result | National runner-up |
+| Result | **🥈 2nd place — National runner-up (vice-campeã nacional)** |
 | Archive status | Preserved competition snapshot |
 | Source snapshot | Eight `robocup2026-final` tags, captured on December 2, 2026 |
 
-The [official CBR event page](https://cbr.robocup.org.br/) records the event dates and venue. The competition result is recorded by the team. This source snapshot includes the README corrections merged after the competition.
+The [official CBR event page](https://cbr.robocup.org.br/) records the event dates and venue. See the [RoboCup@Home 2026 results](https://robocupathome.github.io/robocup-home-redesign/results?id=bo2026) for the competition standings. This source snapshot includes the README corrections merged after the competition.
 
 ## About this time capsule
 
