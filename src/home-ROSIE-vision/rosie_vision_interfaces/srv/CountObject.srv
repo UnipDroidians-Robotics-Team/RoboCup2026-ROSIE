@@ -1,0 +1,10 @@
+# Count detections of this class in the current camera scene.
+string query
+float32 min_confidence
+---
+bool success
+# -1 when the request or camera observation is unavailable; 0 is a valid empty count.
+int32 count -1
+string class_name
+float32 age_seconds -1.0
+string message

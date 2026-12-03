@@ -1,0 +1,59 @@
+ROSie description v5 - geometry / frame verification
+=====================================================
+
+Frame convention (REP-103)
+--------------------------
++X = front
++Y = left
++Z = up
+
+TF topology expected with the real robot
+----------------------------------------
+map                 <- published by SLAM
+  -> odom            <- published by SLAM/localization
+      -> base_link   <- published by the odometry/drive node
+          -> base_footprint       [robot_state_publisher, fixed, xyz=0 0 0]
+          -> left_wheel_link      [robot_state_publisher, fixed]
+          -> right_wheel_link     [robot_state_publisher, fixed]
+          -> 4 caster wheel links [robot_state_publisher, fixed]
+          -> lidar_link           [robot_state_publisher, fixed]
+              -> laser_frame      [robot_state_publisher, fixed]
+
+WHY V5 CHANGED THE ROOT
+-----------------------
+The previous model made base_footprint the parent of base_link. That topology is
+not compatible with a drive/odometry node that already publishes odom -> base_link,
+because base_link would effectively have two parents. V5 makes base_link the URDF
+root and makes base_footprint a coincident child, so robot_state_publisher only
+publishes transforms below base_link.
+
+Ground alignment
+----------------
+base_link and base_footprint are at z=0.
+All source meshes were originally referenced around the drive-wheel axle height.
+The visual geometry and wheel/link locations were shifted upward by 0.074971 m.
+
+Verified lowest visual points relative to base_link / ground:
+- left drive wheel:       +0.000000218 m
+- right drive wheel:      +0.000000218 m
+- four passive casters:   +0.001591754 m
+- fixed structure:        +0.020000657 m
+
+Therefore no visual geometry is below the z=0 ground plane in this URDF.
+
+Key positions relative to ground-level base_link
+------------------------------------------------
+left_wheel_link:                  xyz =  0.000000  0.143916  0.074971
+right_wheel_link:                 xyz =  0.000000 -0.143916  0.074971
+front_left_caster_wheel_link:     xyz =  0.125379  0.148793  0.026946
+front_right_caster_wheel_link:    xyz =  0.125029 -0.148599  0.026946
+rear_left_caster_wheel_link:      xyz = -0.147080  0.125429  0.026946
+rear_right_caster_wheel_link:     xyz = -0.146051 -0.125071  0.026946
+lidar_link:                       xyz =  0.169973 -0.001637  0.306001
+laser_frame (absolute z):         z   =  0.317258 m
+
+JointState behavior
+-------------------
+All joints in the default V5 URDF are fixed.
+robot_state_publisher publishes these transforms on /tf_static.
+No /joint_states topic is required for this visualization model.

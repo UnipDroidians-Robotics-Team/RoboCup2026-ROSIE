@@ -1,0 +1,84 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    openarm_left_arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    openarm_right_arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    openarm_left_gripper_controller:
+      type: forward_command_controller/ForwardCommandController
+    openarm_right_gripper_controller:
+      type: forward_command_controller/ForwardCommandController
+
+openarm_left_arm_controller:
+  ros__parameters:
+    joints:
+      - openarm_left_joint1
+      - openarm_left_joint2
+      - openarm_left_joint3
+      - openarm_left_joint4
+      - openarm_left_joint5
+      - openarm_left_joint6
+      - openarm_left_joint7
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+
+openarm_right_arm_controller:
+  ros__parameters:
+    joints:
+      - openarm_right_joint1
+      - openarm_right_joint2
+      - openarm_right_joint3
+      - openarm_right_joint4
+      - openarm_right_joint5
+      - openarm_right_joint6
+      - openarm_right_joint7
+    command_interfaces:
+      - velocity
+    state_interfaces:
+      - position
+      - velocity
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+    # Comando por velocidade (so no Gazebo): com posicao o braco e
+    # teleportado e o atrito dos dedos nao carrega objetos.
+    gains:
+      openarm_right_joint1: {p: 3.0, i: 4.0, d: 0.0, i_clamp: 1.0, ff_velocity_scale: 1.0}
+      openarm_right_joint2: {p: 3.0, i: 4.0, d: 0.0, i_clamp: 1.0, ff_velocity_scale: 1.0}
+      openarm_right_joint3: {p: 3.0, i: 4.0, d: 0.0, i_clamp: 1.0, ff_velocity_scale: 1.0}
+      openarm_right_joint4: {p: 3.0, i: 4.0, d: 0.0, i_clamp: 1.0, ff_velocity_scale: 1.0}
+      openarm_right_joint5: {p: 3.0, i: 4.0, d: 0.0, i_clamp: 1.0, ff_velocity_scale: 1.0}
+      openarm_right_joint6: {p: 3.0, i: 4.0, d: 0.0, i_clamp: 1.0, ff_velocity_scale: 1.0}
+      openarm_right_joint7: {p: 3.0, i: 4.0, d: 0.0, i_clamp: 1.0, ff_velocity_scale: 1.0}
+    constraints:
+      # No Gazebo a velocidade informada inclui o comando que segura o peso do
+      # braco (nao zera parado); a chegada e conferida pela posicao.
+      stopped_velocity_tolerance: 1.0
+      goal_time: 3.0
+      openarm_right_joint1: {trajectory: 0.0, goal: 0.05}
+      openarm_right_joint2: {trajectory: 0.0, goal: 0.05}
+      openarm_right_joint3: {trajectory: 0.0, goal: 0.05}
+      openarm_right_joint4: {trajectory: 0.0, goal: 0.05}
+      openarm_right_joint5: {trajectory: 0.0, goal: 0.05}
+      openarm_right_joint6: {trajectory: 0.0, goal: 0.05}
+      openarm_right_joint7: {trajectory: 0.0, goal: 0.05}
+
+openarm_left_gripper_controller:
+  ros__parameters:
+    joints:
+      - openarm_left_finger_joint1
+    interface_name: position
+
+openarm_right_gripper_controller:
+  ros__parameters:
+    joints:
+      - openarm_right_finger_joint1
+      - openarm_right_finger_joint2
+    interface_name: effort

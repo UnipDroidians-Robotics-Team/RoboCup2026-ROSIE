@@ -1,0 +1,115 @@
+rosie_perception:
+  ros__parameters:
+    # Nomes simples priorizam models/ do pacote; caminhos explícitos sobrescrevem.
+    # TensorRT FP16 640x640 gerado por ~/Rosie/build_yolo_tensorrt.sh (preso ao
+    # TensorRT/JetPack atual). Para voltar ao PyTorch: yolo26l.pt (e o launch).
+    model: yolo26l.engine
+    # Modelo específico executado no mesmo frame; string vazia desativa.
+    # Desativado: best.pt atual detecta "monster" com erros (aguardando o novo).
+    # Para religar: custom_model: best.pt (e o argumento custom_model do launch).
+    custom_model: ""
+    custom_conf: 0.50
+    # Alimenta a segunda associação do BoT-SORT com detecções fracas.
+    tracking_conf: 0.10
+    merge_iou: 0.60
+    # Limiar de publicação de objetos e pessoas sem trajetória confirmada.
+    conf: 0.50
+    iou: 0.50
+    imgsz: 640
+    device: "0"
+    half: true
+    enable_pose: false
+    pose_max_hz: 5.0
+    pose_conf: 0.5
+    pose_keypoint_conf: 0.5
+    pose_match_iou: 0.5
+    pose_match_margin: 0.1
+    poses_topic: /rosie/vision/poses
+
+    color_topic: /camera/camera/color/image_raw
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    info_topic: /camera/camera/color/camera_info
+
+    # RAM/bandwidth: false evita criar/publicar uma cópia anotada de cada frame.
+    publish_image: false
+    image_topic: /rosie/vision/image
+    detections_topic: /rosie/vision/detections
+    persons_topic: /rosie/vision/persons
+    people_count_topic: /rosie/vision/people_count
+    # Idade máxima da imagem para consultar a contagem; inclui inferência.
+    people_count_max_age: 2.0
+    objects_topic: /rosie/vision/objects
+    # Empty paths resolve inside this package (source tree with --symlink-install).
+    data_dir: ""
+    log_enabled: true
+    # Deprecated/ignored: objects are saved only once per track per log session.
+    # People are saved once per new named facial confirmation.
+    log_interval_seconds: 1.0
+    log_queue_size: 64
+    # Submit each saved JPEG automatically using rosie_evidence_interfaces.
+    evidence_enabled: true
+    evidence_receiver: /rosie/interaction/submit_evidence
+    evidence_timeout: 5.0
+    evidence_max_age: 2.0
+    evidence_retry_seconds: 2.0
+    evidence_max_attempts: 3
+    evidence_queue_size: 256
+
+    # IDENTIDADE = APENAS ROSTO.
+    # ReID corporal associa trajetórias; somente o rosto atribui nomes cadastrados.
+    identity_margin: 0.08
+    identity_confirmations: 2
+    identity_misses_to_reset_candidate: 3
+    track_forget_frames: 240
+    # Recuperação do mesmo ID: exige ambos os limites e geometria compatível.
+    # Não publica posições extrapoladas enquanto a pessoa estiver ausente.
+    # Memória curta do corpo, sem exigir rosto novo ao retornar com o mesmo ID.
+    # Cruzamentos/ambiguidades continuam exigindo confirmação facial.
+    track_grace_frames: 45
+    track_grace_seconds: 3.0
+
+    # Reidentificação do ALVO DO SEGUIMENTO pelo corpo (features ReID do BoT-SORT).
+    # Nunca atribui nomes. Guarda amostras do alvo enquanto está estável e sozinho;
+    # se ele ficar incerto/sumir, aceita UM corpo estável com similaridade (cos)
+    # >= threshold, vantagem >= margin sobre o segundo, por `frames` frames seguidos.
+    # Calibre com o campo target_similarity publicado em /rosie/vision/persons.
+    target_reid_enabled: true
+    target_reid_threshold: 0.75
+    target_reid_margin: 0.10
+    target_reid_frames: 3
+    target_reid_gallery: 30
+    target_reid_sample_frames: 3
+
+    # InsightFace. buffalo_m = SCRFD-2.5GF + ResNet50@WebFace600K (mais preciso
+    # que o buffalo_s/MobileFaceNet). Trocar o modelo invalida os cadastros:
+    # embeddings de modelos diferentes não são comparáveis.
+    # Apenas detection + recognition são carregados.
+    enable_face: true
+    face_model: buffalo_m
+    face_interval: 2
+    # Limita latência em cenas com várias pessoas e distribui tentativas entre elas.
+    face_max_per_frame: 1
+    face_cpu_threads: 2
+    face_min_person_height: 140
+    face_threshold: 0.60
+
+    # RegisterPerson fixa um track e coleta novas amostras antes de salvar.
+    registration_samples: 20
+    registration_min_face_size: 40
+    registration_timeout_seconds: 60.0
+    people_dir: ""
+
+    # Até duas inferências de embedding por ciclo; face inválida não consome.
+    # Uma tentativa ruim não impede reconhecimento por dezenas de segundos.
+    recognition_retry_frames: 15
+    # Revalidação periódica de identidade; ausência de rosto mantém continuidade.
+    face_revalidate_frames: 150
+    max_processing_hz: 15.0
+    depth_max_age: 0.25
+    identity_handoff_frames: 5
+    # Faces de 24–39 px exigem confiança >= 0.75; cadastro continua exigindo 40 px.
+    face_min_size: 24
+    face_detection_threshold: 0.70
+    face_min_sharpness: 30.0
+    # Descarta ciclo parcial sem nova execução facial por 3 s (tempo real).
+    recognition_idle_timeout: 3.0

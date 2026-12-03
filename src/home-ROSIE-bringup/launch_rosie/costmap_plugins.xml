@@ -1,0 +1,17 @@
+<library path="launch_rosie_costmap_layers">
+  <class name="launch_rosie/DepthMemoryLayer"
+         type="launch_rosie::DepthMemoryLayer"
+         base_class_type="nav2_costmap_2d::Layer">
+    <description>Confirmed depth geometry shared by local/global costmaps, cleared by measured free rays.</description>
+  </class>
+  <class name="launch_rosie/TemporalLidarLayer"
+         type="launch_rosie::TemporalLidarLayer"
+         base_class_type="nav2_costmap_2d::Layer">
+    <description>LiDAR obstacles cleared by observed free rays or elapsed memory time.</description>
+  </class>
+  <class name="launch_rosie/SemanticObjectLayer"
+         type="launch_rosie::SemanticObjectLayer"
+         base_class_type="nav2_costmap_2d::Layer">
+    <description>Temporary occupied disks from confirmed semantic object snapshots.</description>
+  </class>
+</library>

@@ -1,0 +1,15 @@
+# PROVISIONAL TEST CATALOGUE. Not the official TC object list.
+# Rulebook (1).pdf, section 3.3.4: examples only. Replace this file or set
+# object_recognition.catalog_path when the organisation supplies its list.
+# detector_classes must be exact labels produced by the installed Vision model.
+# photo is an optional reference for humans; evidence comes from the live camera.
+status: provisional
+source: 'Rulebook section 3.3.4 examples; official TC list pending'
+objects:
+  - {name: dish, category: Tableware, detector_classes: [dish, plate], photo: ''}
+  - {name: bowl, category: Tableware, detector_classes: [bowl], photo: ''}
+  - {name: cup, category: Tableware, detector_classes: [cup], photo: ''}
+  - {name: napkin, category: Tableware, detector_classes: [napkin], photo: ''}
+  - {name: fork, category: Cutlery, detector_classes: [fork], photo: ''}
+  - {name: knife, category: Cutlery, detector_classes: [knife], photo: ''}
+  - {name: spoon, category: Cutlery, detector_classes: [spoon], photo: ''}

@@ -1,0 +1,21 @@
+ground_filter_preview:
+  ros__parameters:
+    base_frame: base_footprint
+    max_rate: 8.0
+    max_cloud_age: 0.5
+    # Ajuste do plano: 3 cm. Remoção: 4 cm, incluindo essa faixa inferior de objetos.
+    distance_threshold: 0.03
+    removal_threshold: 0.04
+    expected_height: 0.0
+    height_tolerance: 0.15
+    max_tilt_deg: 10.0
+    # Ajuste e remoção limitados a esta região, em coordenadas da base.
+    min_x: 0.0
+    max_x: 6.0
+    max_abs_y: 6.0
+    min_support_x: 0.3
+    min_support_y: 0.2
+    min_inliers: 100
+    min_inlier_ratio: 0.45
+    max_fit_points: 3000
+    iterations: 120

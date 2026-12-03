@@ -1,0 +1,62 @@
+# ============================================
+# ROS 2 / colcon
+# ============================================
+build/
+install/
+log/
+
+# ============================================
+# Python
+# ============================================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ============================================
+# Ambientes virtuais
+# ============================================
+venv/
+.venv/
+env/
+.env
+
+# ============================================
+# Modelos externos
+# ============================================
+vosk-model-*/
+*.zip
+
+# ============================================
+# IDEs e editores
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ============================================
+# Sistema operacional
+# ============================================
+.DS_Store
+Thumbs.db
+
+# ============================================
+# Arquivos temporários e logs
+# ============================================
+*.tmp
+*.temp
+*.log
+
+# External dependencies (independent repositories)
+/external/whisper.cpp/
+/external/llama.cpp/
+/external/rosie-vad/
+/external/rosie-tts/
+/external/rosie-yamnet/
+/external/rosie-command-generator/

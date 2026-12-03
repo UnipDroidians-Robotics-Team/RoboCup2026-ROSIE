@@ -1,0 +1,24 @@
+# BoT-SORT experimental. Mesmos limiares/janelas do ByteTrack original.
+tracker_type: botsort
+track_high_thresh: 0.25
+track_low_thresh: 0.10
+new_track_thresh: 0.50
+track_buffer: 90
+match_thresh: 0.80
+fuse_score: true
+gmc_method: sparseOptFlow
+proximity_thresh: 0.50
+# Ultralytics aceita aparência com cos >= 2*appearance_thresh - 1 (0.80 -> 0.60).
+# A recuperação de detecções fracas (detection.py) usa a mesma regra.
+appearance_thresh: 0.80
+with_reid: true
+# Relativo a este YAML, tanto em src quanto no pacote instalado.
+# Modelo dedicado a embeddings; não altera os detectores yolo26l.pt/best.pt.
+# Medium (yolo26m): embeddings melhores para reidentificar o alvo do seguimento.
+# Para voltar ao nano: ../models/yolo26n-reid.onnx
+# TensorRT FP16 (build_reid_tensorrt.sh): lote 1..32 pessoas, recorte 224x224.
+# Para voltar ao ONNX: ../models/yolo26m-reid.onnx
+model: ../models/yolo26m-reid.engine
+lost_recovery_frames: 45
+lost_recovery_seconds: 3.0
+lost_recovery_iou: 0.60

@@ -1,0 +1,27 @@
+# ROS 2 / colcon
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Editors / IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# Built by test/ino_host/build*.sh
+rosie_arm_bridge/test/ino_host/ino_host
+rosie_arm_bridge/test/ino_host/ino_host16*
+rosie_arm_bridge/test/ino_host/ino_host7
+.pytest_cache/

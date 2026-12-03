@@ -1,0 +1,28 @@
+# Catálogo dos objetos da competição: liga cada classe do detector (YOLO) ao
+# nome oficial do objeto e à classe oficial dele.
+#
+# A prova Object Recognition and Manipulation pontua o nome e a classe em
+# separado e penaliza classe errada. Por isso só entra aqui o que está na lista
+# oficial divulgada pelo comitê; nada de classe inventada ou aproximada.
+#
+# classes:    classes oficiais da edição (o termo da regra). Um objeto com classe
+#             fora desta lista impede a Vision de iniciar, apontando a linha errada.
+# objects:    uma linha por objeto.
+#   chave     nome da classe no modelo YOLO (maiúsculas, "_" e espaços extras
+#             são ignorados).
+#   name      nome oficial do objeto; é o que vai para o relatório.
+#   class     uma das classes de `classes`.
+#
+# Objeto fora do catálogo continua sendo detectado, com o nome do detector e
+# classe "unknown" nos tópicos (campo `category`); nas evidências ele é enviado
+# sem classe. Depois de editar, reinicie a Vision. Não precisa de build.
+classes: [Drinks, Cleaning supplies, Pantry items, Fruits, Snacks]
+
+objects:
+  monster: {name: monster, class: Drinks}
+  # Exemplos de preenchimento (lista de 2024; troque pelos objetos da edição):
+  # coke: {name: Coke, class: Drinks}
+  # soap: {name: Soap, class: Cleaning supplies}
+  # gelatin: {name: Gelatin, class: Pantry items}
+  # apple: {name: Apple, class: Fruits}
+  # wafer: {name: Wafer, class: Snacks}

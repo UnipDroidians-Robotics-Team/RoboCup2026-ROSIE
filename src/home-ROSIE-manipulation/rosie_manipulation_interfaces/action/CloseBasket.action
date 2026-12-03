@@ -1,0 +1,21 @@
+# CESTA, PASSO 2 de 3: FECHAR os dois bracos em volta da cesta (2026-11-28).
+# Robot closes both arms around the basket (back to the home position, holding it).
+# Action: /rosie/manipulation/close_basket (programa arm_sequence do pacote rosie_arm_bridge).
+# Antes: /rosie/manipulation/pick_basket (PickBasket). Depois: /rosie/manipulation/release_basket.
+#
+# Os angulos estao em rosie_arm_bridge/config/arm_sequences.yaml (sequencia "close_basket") e sao
+# seguidos como estao escritos: sem planejamento, sem conferir colisao e sem parar se uma
+# junta nao chegar. So o limite do proprio Arduino vale.
+# Commands are followed as written: no planning, no collision check, no stop if a joint lags.
+#
+# O goal nao tem campos: e so mandar (CloseBasket.Goal()).
+---
+# Result
+bool success
+string error_code      # "" | busy | bridge_not_running | shoulders_locked | canceled
+string message         # explicacao em portugues
+---
+# Feedback
+string step            # "3/6"
+string command         # o passo, como no yaml ("jd4:a65;je4:a75")
+string message         # o que esta acontecendo, em portugues

@@ -1,0 +1,20 @@
+uint8 OBJECT_ID=0
+uint8 POSITION=1
+uint8 target_type
+string object_id
+# POSITION uses the capture timestamp and frame; no implicit latest-TF fallback.
+geometry_msgs/PointStamped target
+float32 object_radius
+# Desired gap between estimated object surface and robot perimeter; 0 -> configured default.
+float32 clearance
+bool face_object
+# 0 -> configured default. Always a finite approach, never person following.
+float32 timeout_seconds
+---
+bool success
+string message
+geometry_msgs/PoseStamped approach_pose
+---
+string state
+float32 distance_remaining
+geometry_msgs/PoseStamped approach_pose

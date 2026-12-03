@@ -1,0 +1,11 @@
+# Proposed contract: Interaction owns the server and storage/PDF generation.
+# Deduplicate by evidence_id: a client timeout does not prove non-delivery.
+string evidence_id
+string context
+sensor_msgs/CompressedImage image
+# Schema version 1: source frame/stamp/dimensions and persons/objects arrays.
+string metadata_json
+---
+bool success
+string code
+string message

@@ -1,0 +1,5 @@
+# Legacy profile: mode is now selected by "Rosie, start human assisted".
+# This flag does not override the explicit start command.
+rosie_interaction:
+  ros__parameters:
+    human.assisted_bag: true

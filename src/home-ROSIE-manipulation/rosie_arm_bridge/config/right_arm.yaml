@@ -1,0 +1,186 @@
+# Braco direito real: 8 juntas, Arduino Uno com o firmware
+# Braco8J_V3_HOME_Atualizado.ino (manual v3.0). J1/J2: servos DS51160 por PWM,
+# sem retorno de posicao (o Arduino so estima). J3..J8: servos HTS-35H na
+# controladora Hiwonder (le a posicao de cada um). J8 e a mao, que ainda nao
+# foi montada (2026-10-30): a ponte percebe sozinha quando ela responder.
+# O arm_bridge e o real_arm.launch.py leem este arquivo; os limites do MoveIt
+# saem daqui tambem.
+
+serial:
+  # Arduino do braco (chip FTDI). Pelo nome em by-id a porta nao muda quando outro
+  # aparelho USB e ligado (no NUC, o /dev/ttyUSB0 e o LiDAR). Visto no PC do Joao em 2026-11-05.
+  port: /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A403EZRR-if00-port0
+  baudrate: 115200
+  open_delay: 2.0             # segundos: o Arduino reinicia quando a porta abre
+  # true: depois da primeira vez, fechar e abrir a porta nao reinicia mais o
+  # Arduino (tira o HUPCL da serial). Cada reinicio desliga o PWM de J1/J2
+  # (ombro sem forca) ate um novo enable.
+  keep_dtr: true
+
+protocol:
+  # Um motor: velocidade (graus/s) e depois o angulo (graus do motor, 0 ate
+  # o limite do firmware). Ex.: "J3:V10.0,J3:A115.0".
+  command: "J{id}:V{speed:.1f},J{id}:A{angle:.1f}"
+  line_ending: "\n"
+  # Varios motores na mesma linha, separados por virgula. O firmware guarda
+  # no maximo 127 caracteres por linha: o que passar disso ele executa como
+  # outra linha (perigoso). max_line deixa folga.
+  one_line: true
+  separator: ","
+  max_line: 110
+  speed_unit: deg_s
+  # Conversa em turnos: o firmware perde caracteres do USB enquanto fala com
+  # os servos de barramento (SoftwareSerial a 9600). Cada linha leva `ack` no
+  # fim, e a ponte so manda a proxima depois da resposta `ack_reply` (e de
+  # ack_quiet segundos sem nada chegando).
+  ack: "J1:POS"
+  ack_reply: '^J1: '
+  ack_timeout: 3.0
+  ack_quiet: 0.03
+  # Posicao de cada motor ("J3: 110.0 graus (ultima leitura/estimada) | ...").
+  # Para J1/J2 e a estimativa do firmware (eles nao tem leitura).
+  feedback: '^J(?P<id>\d+): (?P<angle>-?\d+(?:\.\d+)?) graus'
+  # Motor sem posicao: leitura falhou ou J1/J2 antes do ARM
+  unknown: '^(?:J|Falha feedback J)(?P<id>\d+)(?:: DESCONHECIDA|$)'
+  poll: "J{id}:POS"
+  poll_rate: 4.0
+  # O que o firmware entendeu ("J3 -> 115.0 graus, 508 ms"). Ele nao confere os
+  # comandos: uma letra perdida pode virar outro angulo (J3:A115 -> J3:A15). A
+  # ponte compara com o que mandou e, se nao bater, para o braco.
+  moved: '^J(?P<id>\d+) -> (?P<angle>-?\d+(?:\.\d+)?) graus'
+  # Respostas normais (so aparecem no log com echo:=true)
+  routine: '^(Velocidade atualizada|J\d+ -> )'
+  # Recusas e falhas do firmware
+  errors: '^(ERRO|HOME abortado|HOME parcial|HOME NAO|HOME requer|ARM recusado|Junta invalida|Valor invalido|Velocidade deve|Comando desconhecido|Linha longa|Use Jx|Desabilite PWM)'
+  # Mensagem de inicio: o Arduino reiniciou (J1/J2 ficam sem PWM)
+  reset: '^BRACO 8 JUNTAS'
+  status: STATUS
+  # J1/J2 so andam depois do ARM. O operador confere com os olhos J1 em 20
+  # e J2 em 20 graus e roda `arm_jog enable`, que manda estas linhas.
+  enable: [CONFIRMHOME, ARM]
+  needs_enable: ["1", "2"]
+  enabled_reply: '^(ARM: PWM habilitado|PWM ja habilitado|PWM habilitado: SIM)'
+  disabled_reply: '^(PWM habilitado: NAO|PWM desligado|BRACO 8 JUNTAS)'
+  on_start: []
+
+motion:
+  # Comandos por segundo durante uma trajetoria (cada linha espera a resposta
+  # do Arduino: ~50-100 ms)
+  send_rate: 4.0
+  # Graus/s no motor. O MoveIt tambem planeja com este limite (o manipulation_server
+  # usa 15% dele). 30 ate 2026-11-05; 60 desde o tchau fluido (liberado pelo Joao).
+  max_speed: 60.0
+  min_speed: 2.0
+  first_speed: 10.0           # jog (/rosie/arm/jog), como o HOME do firmware
+  deadband: 0.5               # graus: diferenca menor nao e mandada de novo
+  path_tolerance: 10.0        # graus atras do caminho = bateu/travou: para
+  # segundos de atraso da posicao lida (turnos + leitura). 0,5 servia no fake_arm; no braco
+  # real, com o firmware PWMSYNC, o aceno a ~29 graus/s parou com J3 "10 graus atras" (2026-11-05)
+  feedback_lag: 1.0
+  # graus do fim para contar como chegou (o HOME do firmware usa 3). Era 3: com a garrafa
+  # na mao, o cotovelo (J4) cedeu 3,8 graus no levantar e a pega falhou (2026-11-12)
+  goal_tolerance: 6.0
+  goal_time: 5.0              # segundos esperando chegar no fim
+  # Motor que cede com o peso (so os que tem leitura: J3 a J7). No braco real o cotovelo
+  # (J4) parava 4 a 5 graus abaixo do pedido com o antebraco deitado (2026-11-16) e a garra
+  # chegava baixa. Com o motor parado longe do pedido, a ponte manda um pouco alem
+  # (hold_gain x a diferenca, ate hold_max graus do motor) e guarda essa correcao para os
+  # proximos comandos. No fim de cada trajetoria espera ate hold_time s para todos ficarem a
+  # menos de hold_tolerance graus. hold_gain 0 desliga (volta ao que era).
+  hold_gain: 0.9
+  hold_max: 8.0
+  hold_deadband: 0.7          # graus: erro menor nao e corrigido
+  hold_settle: 0.6            # segundos parado antes de corrigir
+  hold_tolerance: 1.5
+  hold_time: 4.0
+  feedback_timeout: 1.5
+  go_initial: false           # com retorno de posicao, nao precisa
+
+# Junta do URDF -> motor. Angulo do motor = zero + direction * gear * angulo
+# da junta (graus). zero = HOME do firmware: as faixas do firmware batem com
+# as do URDF quando o HOME e a posicao 0 do modelo (J1 vai ate 200, J2 ate 190
+# e J3 ate 90 graus nos dois). direction a confirmar no braco (passo 3 do
+# README; J3 a J7 conferidos no braco em 2026-11-05: giram para o mesmo lado do
+# modelo; J1/J2 ainda nao). min/max, em graus do motor: os limites do firmware (LIM) com 1 grau
+# de folga. Sem folga, a junta pode TRAVAR: se a leitura passar do limite, nem que
+# seja por arredondamento (J4 a 155 volta como 155,04), o firmware marca a posicao
+# como desconhecida e recusa qualquer movimento dela.
+joints:
+  # 2026-11-23 (pedido do Joao): zeros iguais ao HOME da versao 4 do firmware
+  # gravada no Arduino (versoes/4_2026-11-06_PWMSYNC_mao-J8): J1 70, J4 40, J6 50
+  # (LIM 84 -> max 83), J7 95. Antes: J1 20, J4 28, J6 36 (12..99), J7 75.
+  openarm_right_joint1: {id: "1", zero: 70.0, direction: 1, gear: 1.429, min: 1.0, max: 269.0}
+  openarm_right_joint2: {id: "2", zero: 20.0, direction: 1, gear: 1.613, min: 1.0, max: 209.0}
+  openarm_right_joint3: {id: "3", zero: 110.0, direction: 1, gear: 1.0, min: 1.0, max: 199.0}
+  openarm_right_joint4: {id: "4", zero: 40.0, direction: 1, gear: 1.0, min: 1.0, max: 154.0}
+  openarm_right_joint5: {id: "5", zero: 80.0, direction: 1, gear: 1.0, min: 1.0, max: 174.0}
+  # J6: motor trocado em 2026-11-20. O novo vai de 11 a 100 graus (firmware LIM 100);
+  # Com 1 grau de folga: 12 a 99. Home ajustado no braco pelo Joao no mesmo dia (17:14):
+  # motor em 36 (leu 36,0; antes 55,5, o meio). Junta de -24 a +63; o URDF corta em +45.
+  # Antes da troca: zero 42, min 1, max 83 (LIM 84).
+  openarm_right_joint6: {id: "6", zero: 50.0, direction: 1, gear: 1.0, min: 1.0, max: 83.0}
+  # J7: home ajustado no braco em 2026-11-20 (17:14): motor em 75 (leu 74,9). Antes 55 (11-18)
+  openarm_right_joint7: {id: "7", zero: 95.0, direction: 1, gear: 1.0, min: 1.0, max: 174.0}
+
+# Garra (mao, J8): um motor para os dois dedos (o segundo dedo copia o
+# primeiro). Angulos em graus da junta do dedo (URDF: -45 aberta, 0 fechada).
+# Mao montada em 2026-11-06: o motor vai de 0 a 90 graus; firmware PWMSYNC
+# com LIM 90 e HOME 2. Conferido no braco em 2026-11-06: motor perto de 0 =
+# ABERTA, perto de 90 = FECHADA (antes estava ao contrario). Com 1 grau de
+# folga: aberta (dedo -45) = motor 1, fechada (dedo 0) = motor 89.
+gripper:
+  joints: [openarm_right_finger_joint1, openarm_right_finger_joint2]
+  id: "8"
+  # auto: a ponte pergunta a posicao do J8; sem resposta, a garra fica
+  # desligada (comandos ignorados) e a ponte pergunta de novo a cada
+  # probe_period segundos com o braco parado
+  present: auto
+  probe_period: 10.0
+  absent_position: 0.0        # graus do dedo publicados sem a mao
+  # Garra nova (2026-11-18): dedos encostando com o motor em 82 (leu 81,6).
+  # Antes: zero 89, gear 1.9556, max 89. Aberta suposta no motor 1, como a
+  # antiga (a confirmar no braco).
+  zero: 82.0                  # motor com o dedo em 0 (fechada)
+  direction: 1                # dedo -45 (aberta) -> motor 1
+  gear: 1.8               # 81 graus do motor / 45 do dedo
+  min: 1.0
+  max: 83.0               # 1 grau alem de fechada: nao fica forcando um dedo no outro
+  open: -45.0
+  closed: 0.0
+  # graus/s do motor. Garra nova (2026-11-18): fechar inteira sao 81 graus do
+  # motor; a 10 graus/s levava 8 s e o manipulation_server so espera 6 s pelos
+  # dedos: o braco levantava com a garra ainda fechando e a garrafa ficava.
+  speed: 40.0
+  close_speed: 25.0
+  # O motor e de posicao: o aperto e o quanto o comando passa do ponto em que
+  # o dedo parou no objeto (graus por N.m da forca que o manipulation_server
+  # manda; ele aperta com 1,2 N.m = 4 graus). Historico (2026-11-18): 6 graus
+  # com a garra antiga (escapava, mas a peca dos dedos patinava); 12 com a
+  # garra nova apertou demais (encostou a -7,3 e foi ate fechada).
+  squeeze_per_nm: 3.3
+  max_squeeze: 4.0
+  blind_hold: -20.0           # so sem retorno de posicao (nao e o caso)
+  # Dedo parado (menos de stall_speed graus/s por stall_time s) antes de
+  # fechar = encostou no objeto
+  stall_speed: 1.0
+  stall_time: 0.6
+
+# Posicao em que o robo comeca (graus da junta; o que faltar fica em 0 = HOME
+# do firmware)
+initial: {}
+
+# Juntas que nao tem motor ligado nesta ponte (braco esquerdo, que nao vai
+# para a competicao, e rodas): publicadas paradas em 0 para o MoveIt ter o
+# estado completo do robo. Tire daqui a que outro programa passar a publicar.
+static_joints:
+  - openarm_left_joint1
+  - openarm_left_joint2
+  - openarm_left_joint3
+  - openarm_left_joint4
+  - openarm_left_joint5
+  - openarm_left_joint6
+  - openarm_left_joint7
+  - openarm_left_finger_joint1
+  - openarm_left_finger_joint2
+  - left_wheel_joint
+  - right_wheel_joint

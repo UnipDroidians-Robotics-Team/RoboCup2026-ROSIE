@@ -1,0 +1,11 @@
+rosie_interaction:
+  ros__parameters:
+    # Team places Rosie at start; preparation navigates to this oriented waypoint.
+    human.start_location: human
+    human.reception_location: Reception
+    human.living_room: TvRoom
+    human.assisted_bag: false
+    # Actual MapManager region names, not navigation waypoints.
+    human.seat_s0: cadeira_1
+    human.seat_s1: sofa_1
+    human.seat_s2: sofa_2

@@ -1,0 +1,8 @@
+# Nome reconhecido tem prioridade; vazio permite ID ou seleção da pessoa mais próxima.
+string name
+# ID temporário (track_id). -1 com nome vazio seleciona a pessoa mais próxima.
+int32 id -1
+---
+bool success
+string message
+int32 selected_id

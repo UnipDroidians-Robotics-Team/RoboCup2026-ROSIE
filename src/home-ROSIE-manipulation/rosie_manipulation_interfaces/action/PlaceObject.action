@@ -1,0 +1,41 @@
+# Deixa o objeto que esta na garra (servidor: /rosie/manipulation/place_object).
+#
+# Para "table", a navegacao deve deixar o robo a ~1 m do movel, de frente
+# para ele. No fim, o braco volta para a posicao inicial (recolhido, como o
+# robo comeca) e a garra vazia fecha sem apertar. Perto da mesa, o robo recua
+# antes; se a base nao puder recuar, o braco fica na postura de transporte.
+
+# Onde deixar (em ingles):
+#   table   apoia na mesa/estante a frente, num lugar livre, e solta
+#   person  estica o braco e solta quando a pessoa puxar o objeto (ou depois
+#           do tempo do parametro handover_timeout do servidor)
+# Vazio = "table".
+string target "table"
+
+# false: a base nao anda. true: ajuste final ate a mesa e, perto de uma mesa,
+# o robo recua antes de mexer o braco.
+bool allow_base_motion true
+---
+bool success
+
+# Vazio quando deu certo. Codigos (em ingles):
+#   invalid_command, busy, not_holding, canceled, moveit_unavailable,
+#   table_not_found, no_free_space, table_too_close, base_blocked,
+#   planning_failed, timeout, internal_error
+string error_code
+
+# Explicacao para pessoas (em portugues)
+string message
+
+# O que foi deixado ("" quando a garra ja estava vazia)
+string object_name
+
+# O que ficou na garra no fim ("" = nada; "unknown" = fechou em algo sem nome)
+string holding
+---
+# Etapa atual (em ingles): preparing, finding_table, approaching, placing,
+# handing_over, waiting_for_person, releasing, moving
+string stage
+
+# Explicacao da etapa (em portugues)
+string message

@@ -1,0 +1,17 @@
+# Unique for each captured image within the Interaction session; reuse on retries.
+string evidence_id
+# person or object
+string kind
+# Short human-readable description
+string label
+# True only when bounding boxes and identification labels are drawn in the JPEG
+bool annotated
+# Optional per-detection metadata; arrays must have the same length
+string[] names
+string[] classes
+string[] ids
+# JPEG image; format: jpeg or e.g. bgr8; jpeg compressed bgr8
+sensor_msgs/CompressedImage image
+---
+bool success
+string message

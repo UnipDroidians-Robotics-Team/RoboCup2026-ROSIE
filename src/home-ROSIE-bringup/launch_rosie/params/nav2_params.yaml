@@ -1,0 +1,408 @@
+# =============================================================================
+#  Rosie: LiDAR para localização/mapa e RealSense para obstáculos em tempo real.
+#  A nuvem reduzida é produzida por depth_obstacles_node na Pandora.
+#  TF/montagem: rosie_description/urdf/rosie_rviz.urdf (montagem calibrada existente).
+#  Geometria confirmada nos dois costmaps; STVL imediata somente no local.
+#  use_depth:=false desativa camadas, memória e gate de velocidade da câmera.
+#  Perfil para navegação com mapa salvo. Para mapear/seguir sem mapa pronto,
+#  use nav2_mapping_params.yaml. Teto angular: 2.0 rad/s, também no governor.
+#  safety_governor aplica params/safety_params.yaml antes da ponte serial.
+# =============================================================================
+
+amcl:
+  ros__parameters:
+    use_sim_time: false
+    scan_topic: /scan_limpo
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    global_frame_id: map
+    robot_model_type: nav2_amcl::DifferentialMotionModel
+    alpha1: 0.2
+    alpha2: 0.2
+    alpha3: 0.2
+    alpha4: 0.2
+    alpha5: 0.2
+    #tmp set initial pose
+    set_initial_pose: true
+    initial_pose:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      yaw: 0.0
+    # Mais partículas para compensar os 180° (sem visão traseira)
+    min_particles: 1000  
+    max_particles: 3000   
+    laser_model_type: likelihood_field
+    laser_max_range:  12.0
+    laser_min_range:  0.15
+    laser_likelihood_max_dist: 4.0
+    max_beams: 60
+    # Atualiza mais frequente para compensar campo de visão reduzido
+    update_min_d: 0.25
+    update_min_a: 0.2
+    resample_interval: 1
+    transform_tolerance: 1.0
+    tf_broadcast: true
+    save_pose_rate: 0.5
+    z_hit:    0.5
+    z_short:  0.05
+    z_max:    0.05
+    z_rand:   0.5
+    sigma_hit:    0.2
+    lambda_short: 0.1
+    beam_skip_distance:        0.5
+    beam_skip_error_threshold: 0.9
+    beam_skip_threshold:       0.3
+    do_beamskip: true
+    pf_err: 0.05
+    pf_z:   0.99
+    recovery_alpha_slow: 0.001
+    recovery_alpha_fast: 0.1
+    
+
+bt_navigator:
+  ros__parameters:
+    use_sim_time: false
+    global_frame:     map
+    robot_base_frame: base_footprint
+    odom_topic:       odom
+    bt_loop_duration: 10
+    default_server_timeout: 20
+    # The Rosie navigation launches resolve these to installed behaviors/ XML files.
+    default_nav_to_pose_bt_xml: ""
+    default_nav_through_poses_bt_xml: ""
+    plugin_lib_names:
+      - nav2_compute_path_to_pose_action_bt_node
+      - nav2_compute_path_through_poses_action_bt_node
+      - nav2_follow_path_action_bt_node
+      - nav2_spin_action_bt_node
+      - nav2_wait_action_bt_node
+      - nav2_clear_costmap_service_bt_node
+      - nav2_is_stuck_condition_bt_node
+      - nav2_goal_reached_condition_bt_node
+      - nav2_goal_updated_condition_bt_node
+      - nav2_initial_pose_received_condition_bt_node
+      - nav2_reinitialize_global_localization_service_bt_node
+      - nav2_rate_controller_bt_node
+      - nav2_distance_controller_bt_node
+      - nav2_speed_controller_bt_node
+      - nav2_truncate_path_action_bt_node
+      - nav2_goal_updater_node_bt_node
+      - nav2_recovery_node_bt_node
+      - nav2_pipeline_sequence_bt_node
+      - nav2_round_robin_node_bt_node
+      - nav2_transform_available_condition_bt_node
+      - nav2_time_expired_condition_bt_node
+      - nav2_path_expiring_timer_condition
+      - nav2_distance_traveled_condition_bt_node
+      - nav2_single_trigger_bt_node
+      - nav2_is_battery_low_condition_bt_node
+      - nav2_navigate_through_poses_action_bt_node
+      - nav2_navigate_to_pose_action_bt_node
+      - nav2_remove_passed_goals_action_bt_node
+      - nav2_planner_selector_bt_node
+      - nav2_controller_selector_bt_node
+      - nav2_goal_checker_selector_bt_node
+
+controller_server:
+  ros__parameters:
+    use_sim_time: false
+    controller_frequency: 10.0
+    min_x_velocity_threshold:     0.001
+    min_y_velocity_threshold:     0.5
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.3
+    progress_checker_plugin: progress_checker
+    goal_checker_plugins: [general_goal_checker]
+    controller_plugins: [FollowPath]
+
+    progress_checker:
+      plugin: nav2_controller::SimpleProgressChecker
+      required_movement_radius: 0.5
+      movement_time_allowance: 10.0
+
+    general_goal_checker:
+      stateful: true
+      plugin: nav2_controller::SimpleGoalChecker
+      xy_goal_tolerance:  0.30
+      yaw_goal_tolerance: 0.05
+
+    FollowPath:
+      plugin: dwb_core::DWBLocalPlanner
+      debug_trajectory_details: false
+      min_vel_x: 0.0
+      min_vel_y: 0.0
+      max_vel_x: 0.3
+      max_vel_y: 0.0
+      max_vel_theta: 2.0
+      min_speed_xy: 0.0
+      max_speed_xy: 0.3
+      min_speed_theta: 0.0
+      acc_lim_x:     2.5
+      acc_lim_y:     0.0
+      acc_lim_theta: 3.2
+      decel_lim_x:     -2.5
+      decel_lim_y:     0.0
+      decel_lim_theta: -3.2
+      vx_samples:     20
+      vy_samples:     5
+      vtheta_samples: 20
+      sim_time: 1.7
+      linear_granularity:  0.05
+      angular_granularity: 0.025
+      transform_tolerance: 0.2
+      xy_goal_tolerance: 0.30
+      trans_stopped_velocity: 0.25
+      short_circuit_trajectory_evaluation: true
+      stateful: true
+      critics:
+        [RotateToGoal, Oscillation, BaseObstacle, ObstacleFootprint, GoalAlign, PathAlign, PathDist, GoalDist]
+      BaseObstacle.scale: 1.0
+      # Verifica o contorno orientado, incluindo os cantos do quadrado.
+      # Peso positivo pequeno mantém a checagem de colisão sem dominar o custo.
+      ObstacleFootprint.scale: 0.01
+      PathAlign.scale: 32.0
+      PathAlign.forward_point_distance: 0.1
+      GoalAlign.scale: 24.0
+      GoalAlign.forward_point_distance: 0.1
+      PathDist.scale: 32.0
+      GoalDist.scale: 24.0
+      RotateToGoal.scale: 32.0
+      RotateToGoal.slowing_factor: 2.0 # 5.0 -> 2.0
+      RotateToGoal.lookahead_time: -1.0
+
+planner_server:
+  ros__parameters:
+    use_sim_time: false
+    expected_planner_frequency: 20.0
+    planner_plugins: [GridBased]
+    GridBased:
+      plugin: nav2_navfn_planner/NavfnPlanner
+      tolerance: 0.5
+      use_astar: false
+      allow_unknown: true
+
+behavior_server:
+  ros__parameters:
+    use_sim_time: false
+    costmap_topic:   local_costmap/costmap_raw
+    footprint_topic: local_costmap/published_footprint
+    cycle_frequency: 10.0
+    behavior_plugins: [spin, wait]
+    spin:
+      plugin: nav2_behaviors/Spin
+    wait:
+      plugin: nav2_behaviors/Wait
+    global_frame:      odom
+    robot_base_frame:  base_footprint
+    transform_timeout: 0.1
+    simulate_ahead_time: 2.0
+    max_rotational_vel:  2.0
+    min_rotational_vel:  0.4
+    rotational_acc_lim:  3.2
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: false
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      global_frame:     odom
+      robot_base_frame: base_footprint
+      rolling_window: true
+      width:  4
+      height: 4
+      resolution: 0.05
+      # Envelope total informado: 42 x 42 cm, centrado em base_footprint.
+      footprint: "[[0.21, 0.21], [0.21, -0.21], [-0.21, -0.21], [-0.21, 0.21]]"
+      footprint_padding: 0.02  # Margem de 2 cm por lado: contorno de 46 x 46 cm.
+      plugins: [voxel_layer, depth_layer, geometry_layer, semantic_layer, inflation_layer]
+
+      inflation_layer:
+        plugin: nav2_costmap_2d::InflationLayer
+        cost_scaling_factor: 2.0
+        inflation_radius: 0.25  # Acima do raio inscrito com margem (0.23 m).
+
+      voxel_layer:
+        plugin: nav2_costmap_2d::VoxelLayer
+        enabled: true
+        publish_voxel_map: true
+        origin_z: 0.0
+        z_resolution: 0.125
+        z_voxels: 16
+        min_obstacle_height: 0.05
+        max_obstacle_height: 1.80
+        mark_threshold: 0
+        # Mantém apenas a observação mais recente; células só são limpas por
+        # raios observados, footprint, rolagem/reset, não por sair da visão.
+        observation_persistence: 0.0
+        observation_sources: scan
+        scan:
+          topic: /scan_limpo
+          data_type: LaserScan
+          max_obstacle_height: 0.50
+          clearing: true
+          marking: true
+          raytrace_max_range: 3.0
+          raytrace_min_range: 0.0
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.0
+
+      # Memória temporal independente: o LiDAR não apaga obstáculos da câmera.
+      # Requer ros-humble-spatio-temporal-voxel-layer no computador do Nav2.
+      # Confirmed measured cells, shared between local/global planning.
+      geometry_layer:
+        plugin: launch_rosie/DepthMemoryLayer
+        enabled: true
+        topic: /rosie/navigation/depth/memory
+        voxel_size: 0.05
+        snapshot_timeout: 0.8
+      # Legacy semantic disks disabled: object identities remain available to actions.
+      semantic_layer:
+        plugin: launch_rosie/SemanticObjectLayer
+        enabled: false
+        objects_topic: /rosie/world/objects
+        snapshot_timeout: 1.5
+
+      depth_layer:
+        plugin: spatio_temporal_voxel_layer/SpatioTemporalVoxelLayer
+        enabled: true
+        publish_voxel_map: false
+        voxel_size: 0.05
+        voxel_decay: 3.0  # Memória para oclusões breves, mais o ciclo do costmap.
+        decay_model: 0  # Linear; -1 manteria obstáculos indefinidamente.
+        mapping_mode: false
+        track_unknown_space: true
+        mark_threshold: 0
+        combination_method: 1
+        update_footprint_enabled: true
+        transform_tolerance: 0.2
+        # A expiração temporal funciona sem uma fonte de limpeza por frustum.
+        observation_sources: depth_mark
+        depth_mark:
+          topic: /rosie/navigation/depth/filtered
+          data_type: PointCloud2
+          marking: true
+          clearing: false
+          obstacle_range: 3.0
+          filter: passthrough  # Filtra z após transformar para odom/map.
+          min_obstacle_height: 0.08
+          max_obstacle_height: 1.80
+          observation_persistence: 0.0
+          # Não reprocessar a última nuvem renovando obstáculos que já saíram.
+          clear_after_reading: true
+          expected_update_rate: 0.6
+
+      always_send_full_costmap: true
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: false
+      update_frequency: 1.0
+      publish_frequency: 1.0
+      global_frame:     map
+      robot_base_frame: base_footprint
+      footprint: "[[0.21, 0.21], [0.21, -0.21], [-0.21, -0.21], [-0.21, 0.21]]"
+      footprint_padding: 0.02
+      resolution: 0.05
+      track_unknown_space: true
+      plugins: [static_layer, obstacle_layer, depth_layer, geometry_layer, semantic_layer, inflation_layer]
+
+      static_layer:
+        plugin: nav2_costmap_2d::StaticLayer
+        map_subscribe_transient_local: true
+
+      obstacle_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan_limpo
+          data_type: LaserScan
+          max_obstacle_height: 2.0
+          clearing: true
+          marking: true
+          raytrace_max_range: 3.0
+          raytrace_min_range: 0.0
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.0
+
+      # Confirmed measured cells, shared between local/global planning.
+      geometry_layer:
+        plugin: launch_rosie/DepthMemoryLayer
+        enabled: true
+        topic: /rosie/navigation/depth/memory
+        voxel_size: 0.05
+        snapshot_timeout: 0.8
+      # Legacy semantic disks disabled: object identities remain available to actions.
+      semantic_layer:
+        plugin: launch_rosie/SemanticObjectLayer
+        enabled: false
+        objects_topic: /rosie/world/objects
+        snapshot_timeout: 1.5
+
+      depth_layer:
+        plugin: spatio_temporal_voxel_layer/SpatioTemporalVoxelLayer
+        enabled: false  # RealSense somente no costmap local.
+        publish_voxel_map: false
+        voxel_size: 0.05
+        voxel_decay: 3.0  # Camada global desativada; parâmetro mantido para diagnóstico.
+        decay_model: 0
+        mapping_mode: false
+        track_unknown_space: true
+        mark_threshold: 0
+        combination_method: 1
+        update_footprint_enabled: true
+        transform_tolerance: 0.2
+        observation_sources: depth_mark
+        depth_mark:
+          topic: /rosie/navigation/depth/points
+          data_type: PointCloud2
+          marking: true
+          clearing: false
+          obstacle_range: 3.0
+          filter: passthrough
+          min_obstacle_height: 0.08
+          max_obstacle_height: 1.80
+          observation_persistence: 0.0
+          clear_after_reading: true
+          expected_update_rate: 0.6
+
+      inflation_layer:
+        plugin: nav2_costmap_2d::InflationLayer
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.25  # Acima do raio inscrito com margem (0.23 m).
+
+      always_send_full_costmap: true
+
+velocity_smoother:
+  ros__parameters:
+    use_sim_time: false
+    # [linear x, linear y, angular z]; preserva os padrões lineares do Humble.
+    # Os limites menores do DWB/governor continuam valendo para translação.
+    max_velocity: [0.5, 0.0, 2.0]
+    min_velocity: [-0.5, 0.0, -2.0]
+
+map_server:
+  ros__parameters:
+    use_sim_time: false
+    yaml_filename: ""
+
+map_saver:
+  ros__parameters:
+    use_sim_time: false
+    save_map_timeout: 5.0
+    free_thresh_default: 0.25
+    occupied_thresh_default: 0.65
+    map_subscribe_transient_local: true
+
+waypoint_follower:
+  ros__parameters:
+    loop_rate: 20
+    stop_on_failure: false
+    waypoint_task_executor_plugin: wait_at_waypoint
+    wait_at_waypoint:
+      plugin: nav2_waypoint_follower::WaitAtWaypoint
+      enabled: true
+      waypoint_pause_duration: 200

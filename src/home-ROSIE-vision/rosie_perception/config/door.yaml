@@ -1,0 +1,14 @@
+door_observer:
+  ros__parameters:
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    # Normalized [left, top, right, bottom]. Aim the stationary camera at the door.
+    roi: [0.4, 0.3, 0.6, 0.7]
+    closed_distance: 1.2
+    open_distance: 1.8
+    min_depth: 0.2
+    max_depth: 6.0
+    min_valid_fraction: 0.8
+    min_clear_fraction: 0.9
+    confirmation_seconds: 0.5
+    confirmation_frames: 3
+    max_age: 0.5

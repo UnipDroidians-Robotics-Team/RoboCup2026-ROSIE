@@ -1,0 +1,17 @@
+# One restaurant call: await gesture, approach, stop and finish. Never take an order.
+float64 timeout_seconds 120.0
+float64 target_loss_timeout 5.0
+float64 distance 1.0
+float64 tolerance 0.2
+---
+bool success
+string code
+string message
+int32 selected_id -1
+float64 final_distance -1.0
+---
+string state
+int32 selected_id -1
+float64 distance -1.0
+float64 elapsed_seconds
+string message

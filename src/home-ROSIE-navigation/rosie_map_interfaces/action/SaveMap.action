@@ -1,0 +1,10 @@
+string map_name
+bool overwrite
+---
+bool success
+string map_directory
+string message
+---
+string state
+# Fraction in [0, 1]. Cancellation is accepted before the final commit.
+float32 progress

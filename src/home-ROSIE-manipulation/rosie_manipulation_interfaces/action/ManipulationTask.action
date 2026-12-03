@@ -1,0 +1,79 @@
+# Pedido para o braco direito da ROSIE (servidor: /rosie/manipulation).
+#
+# BOLSA DA PROVA 5.1 (RoboCup@Home 2026, HRI Challenge, "Bag handover"):
+# para o robo PEGAR (RECEBER) A BOLSA DA MAO DO CONVIDADO, mande
+# command = "receive_bag"; para DEIXAR A BOLSA NO CHAO, command = "place_bag".
+# Os dois com allow_base_motion = false (o robo ja parado na frente da pessoa).
+# (In English: to TAKE THE BAG FROM THE GUEST'S HAND use command "receive_bag";
+# to PUT THE BAG DOWN ON THE FLOOR use command "place_bag".)
+#
+# command (em ingles):
+#   receive_bag  RECEBE A BOLSA DA MAO DA PESSOA a frente (take the bag from
+#                the person's hand): levanta o braco um pouco para o lado,
+#                estica para a frente, vai um pouco para o meio, abre a garra
+#                um pouco, espera 5 s, fecha na alca e volta pelo mesmo
+#                caminho ate ficar com o braco aberto para o lado, segurando a
+#                bolsa (holding = "bag"; nao desce para a posicao inicial: a
+#                bolsa arrastaria no chao). Fala sozinho em
+#                /rosie/interaction/say: "I am ready. Please put the bag
+#                handle in my gripper.", "I will close my gripper in 3
+#                seconds, please be careful." e "Thank you. You can let go of
+#                the bag."
+#   place_bag    DEIXA A BOLSA NO CHAO, ao lado do robo (put the bag down on
+#                the floor): abaixa o braco, abre a garra, fala "I left the bag
+#                here." e volta para a posicao inicial (holding = "")
+#   pick         pega `object` na mesa a frente do robo (fica na postura de
+#                transporte)
+#   place        apoia na mesa a frente o objeto que esta na garra, solta e
+#                volta para a posicao inicial (como o home)
+#   open         abre a garra
+#   close        fecha a garra (vazia: fica fechada sem apertar)
+#   home         recolhe o braco (para baixo, junto do corpo); com a garra
+#                vazia, fecha a garra sem apertar
+#   carry        postura de transporte (ombro para o lado, garra deitada)
+#
+# Desde 2026-11-22 nao existem mais: handover (entregar na mao) e frases
+# inteiras em ingles. Outro texto em command termina com invalid_command.
+string command
+
+# Classe do YOLO, em ingles (ex.: "bottle", "cup", "apple"). So para pick.
+# Vazio nos outros comandos (receive_bag, place_bag...).
+string object
+
+# track_id da visao (/rosie/vision/objects ou /rosie/vision/find_object):
+# pega exatamente esse objeto. 0 = o mais visto da classe `object`. Com id,
+# `object` pode ficar vazio. So para pick (0 nos outros comandos). O id so
+# vale enquanto a visao estiver rodando (reiniciou, os numeros mudam).
+int32 object_id 0
+
+# false: a base nao anda (use false no receive_bag e no place_bag). true: pick
+# e place fazem o ajuste final (~30-40 cm) e, perto de uma mesa, o robo recua
+# antes de mexer o braco; no receive_bag, se a pessoa estiver perto demais
+# para o braco esticar, o robo recua ate 40 cm.
+bool allow_base_motion true
+---
+bool success
+
+# Vazio quando deu certo. Codigos (em ingles):
+#   invalid_command, busy, already_holding, not_holding, canceled,
+#   moveit_unavailable, object_not_found, table_not_found, out_of_reach,
+#   no_free_space, table_too_close, base_blocked, planning_failed,
+#   object_dropped, timeout, internal_error
+#   e, na bolsa: person_too_close (pessoa perto demais para esticar o braco,
+#   com allow_base_motion = false) e bag_not_grasped (a garra fechou vazia)
+string error_code
+
+# Explicacao para pessoas (em portugues)
+string message
+
+# O que ficou na garra no fim ("" = nada; "bag" = a bolsa, depois do
+# receive_bag; "unknown" = fechou em algo sem nome)
+string holding
+---
+# Etapa atual (em ingles): preparing, finding_object, finding_table,
+# approaching, grasping, lifting, carrying, placing, releasing, moving e, no
+# receive_bag, waiting_for_bag (garra aberta esperando a alca da bolsa)
+string stage
+
+# Explicacao da etapa (em portugues)
+string message

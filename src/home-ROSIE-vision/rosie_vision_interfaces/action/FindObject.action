@@ -1,0 +1,27 @@
+# Observe the current camera scene only; never move the robot to search.
+string query
+float32 min_confidence
+float64 timeout_seconds 5.0
+---
+bool success
+bool found
+string code
+string message
+string class_name
+float32 confidence
+float32 distance_m -1.0
+int32 track_id -1
+int32 center_x -1
+int32 center_y -1
+# Name/category from the configured catalog; unknown category is explicit.
+string name
+string category
+# Session-scoped instance ID; empty when the detection has no track.
+string object_id
+int32 class_id -1
+---
+string state
+string query
+uint32 frames_checked
+float64 elapsed_seconds
+string message

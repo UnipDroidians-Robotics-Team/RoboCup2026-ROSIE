@@ -1,0 +1,48 @@
+# Sequencias de angulos dos bracos para o arm_sequence (2026-11-28, pedido do Joao).
+# Desde 2026-11-29 cada sequencia da cesta tem a sua action (goal vazio), com o mesmo nome:
+# /rosie/manipulation/pick_basket (PickBasket), depois /rosie/manipulation/close_basket
+# (CloseBasket) e, por fim, /rosie/manipulation/release_basket (ReleaseBasket).
+# As tres sequencias precisam existir aqui (o arm_sequence nao liga sem elas).
+#
+# Cada linha de "steps" e um passo, na ordem. O proximo passo so comeca quando os motores do
+# passo anterior chegam (ou param: se um nao chegar, segue mesmo assim).
+#   home                      todas as juntas dos dois bracos na posicao inicial (HOME do
+#                             firmware = zero do yaml da ponte); as garras nao mexem
+#   jd2:a40;je2:a195          graus do MOTOR, como no Monitor Serial (; ou , separam).
+#                             jdN = braco direito, jeN = esquerdo, N = 1..8 (8 = garra)
+#   jd1:v20                   velocidade do motor (graus/s) para os proximos movimentos dele
+#   jd1:a100;je1:a170;wait;jd2:a40   "wait" no meio = espera os de antes chegarem
+#   wait 2                    pausa de 2 segundos
+#   say: texto                o robo fala (topico /rosie/interaction/say); so espera a fala
+#                             anterior acabar (a sequencia termina sem esperar a ultima)
+#
+# Os angulos vao direto para o Arduino: sem MoveIt, sem conferir colisao. So o limite do
+# firmware vale (min/max do yaml da ponte; acima disso a ponte manda o limite).
+# Depois de editar, reinicie o arm_sequence (com --symlink-install nao precisa compilar).
+
+speed: 30.0          # graus/s do motor quando o passo nao diz (o padrao do firmware e 30)
+tolerance: 3.0       # graus do motor para contar como chegou
+
+sequences:
+  # A cesta em 3 pedidos (pedido do Joao em 2026-11-28): pick_basket -> close_basket ->
+  # release_basket. A interacao manda o close_basket quando a cesta estiver no lugar.
+
+  # 1. Abrir para receber a cesta: abre os bracos, dobra os cotovelos e pede a cesta.
+  # As falas estao em ingles porque a voz do robo e em ingles; em portugues eram "coloque a
+  # cesta, apoiada no fundo e sobre a Pandora" e "cuidado, vou fechar o braco". Se a
+  # interacao for falar por conta propria, apague as duas linhas "say".
+  pick_basket:
+    - home
+    - jd2:a40;je2:a195
+    - jd4:a65;je4:a75
+    - "say: Please place the basket, resting against the back and on top of Pandora."
+    - "say: Careful, I am going to close my arms."
+
+  # 2. Fechar os bracos em volta da cesta (volta para a posicao inicial segurando).
+  close_basket:
+    - home
+
+  # 3. Soltar a cesta: ombros para a frente, depois abre para os lados e volta para home.
+  release_basket:
+    - jd1:a100;je1:a170;wait;jd2:a40;je2:a195
+    - home

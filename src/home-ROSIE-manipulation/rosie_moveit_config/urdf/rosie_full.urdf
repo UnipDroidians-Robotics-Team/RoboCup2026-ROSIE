@@ -1,0 +1,1117 @@
+<?xml version="1.0"?>
+<robot name="rosie">
+  <!-- Modelo da ROSIE usado pela manipulacao: MoveIt (move_group.launch.py),
+       ponte do braco real (arm_bridge) e TF do real_arm.launch.py. Fica neste
+       pacote (com as malhas em ../meshes) para quem clonar so o
+       home-ROSIE-manipulation ja ter o modelo certo. Veio do rosie_full.urdf do
+       home-ROSIE-description em 2026-11-26; o Gazebo (launch_rosie) ainda usa
+       o de la: se mudar um, mude o outro. -->
+  <material name="body_gray">
+    <color rgba="0.55 0.55 0.55 1.0" />
+  </material>
+  <material name="wheel_dark">
+    <color rgba="0.10 0.10 0.10 1.0" />
+  </material>
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0.13" rpy="0 0 0" />
+      <mass value="8.0" />
+      <inertia ixx="0.15" ixy="0" ixz="0" iyy="0.15" iyz="0" izz="0.20" />
+    </inertial>
+    <visual name="fixed_structure_visual">
+      <origin xyz="0 0 0.074971" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://rosie_moveit_config/meshes/base_fixed.stl" />
+      </geometry>
+      <material name="body_gray" />
+    </visual>
+    <collision name="base_collision">
+      <origin xyz="0 0 0.134971" rpy="0 0 0" />
+      <geometry>
+        <box size="0.410 0.410 0.240" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="base_footprint" />
+  <joint name="base_link_to_base_footprint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_footprint" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <!-- Roda esquerda -->
+  <link name="left_wheel_link">
+    <inertial>
+      <mass value="0.5" />
+      <inertia ixx="0.0014" ixy="0" ixz="0" iyy="0.0014" iyz="0" izz="0.0014" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_moveit_config/meshes/left_wheel.stl" />
+      </geometry>
+      <material name="wheel_dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0" />
+      <geometry>
+        <cylinder radius="0.074970782" length="0.040" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="left_wheel_link" />
+    <origin xyz="0.000000 0.143916 0.074970782" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <!-- Roda direita -->
+  <link name="right_wheel_link">
+    <inertial>
+      <mass value="0.5" />
+      <inertia ixx="0.0014" ixy="0" ixz="0" iyy="0.0014" iyz="0" izz="0.0014" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_moveit_config/meshes/right_wheel.stl" />
+      </geometry>
+      <material name="wheel_dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0" />
+      <geometry>
+        <cylinder radius="0.074970782" length="0.040" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="right_wheel_link" />
+    <origin xyz="0.000000 -0.143916 0.074970782" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <!-- Rodas bobas
+       CORRECAO: a esfera de colisao tinha raio 0.025354246 = altura do centro,
+       ou seja, tocava o chao em z=0 exatamente como as rodas motrizes, e os
+       castores dividiam o peso com elas. Agora o raio e' 0.0238 (fundo em
+       z ~ 0.0016 m), o mesmo vao de ~1.6 mm do robo real
+       (docs/geometry_verification.txt). O visual (STL) nao mudou. -->
+  <link name="front_left_caster_wheel_link">
+    <inertial>
+      <mass value="0.05" />
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_moveit_config/meshes/front_left_caster_wheel.stl" />
+      </geometry>
+      <material name="wheel_dark" />
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.0238" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="front_left_caster_wheel_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="front_left_caster_wheel_link" />
+    <origin xyz="0.125379 0.148793 0.025354246" rpy="0 0 0" />
+  </joint>
+  <link name="front_right_caster_wheel_link">
+    <inertial>
+      <mass value="0.05" />
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_moveit_config/meshes/front_right_caster_wheel.stl" />
+      </geometry>
+      <material name="wheel_dark" />
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.0238" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="front_right_caster_wheel_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="front_right_caster_wheel_link" />
+    <origin xyz="0.125029 -0.148599 0.025354246" rpy="0 0 0" />
+  </joint>
+  <link name="rear_left_caster_wheel_link">
+    <inertial>
+      <mass value="0.05" />
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_moveit_config/meshes/rear_left_caster_wheel.stl" />
+      </geometry>
+      <material name="wheel_dark" />
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.0238" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rear_left_caster_wheel_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="rear_left_caster_wheel_link" />
+    <origin xyz="-0.147080 0.125429 0.025354246" rpy="0 0 0" />
+  </joint>
+  <link name="rear_right_caster_wheel_link">
+    <inertial>
+      <mass value="0.05" />
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_moveit_config/meshes/rear_right_caster_wheel.stl" />
+      </geometry>
+      <material name="wheel_dark" />
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.0238" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rear_right_caster_wheel_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="rear_right_caster_wheel_link" />
+    <origin xyz="-0.146051 -0.125071 0.025354246" rpy="0 0 0" />
+  </joint>
+  <!-- LiDAR -->
+  <link name="lidar_link" />
+  <joint name="base_link_to_lidar" type="fixed">
+    <parent link="base_link" />
+    <child link="lidar_link" />
+    <origin xyz="0.169973 -0.001637 0.306001" rpy="0 0 3.14159" />
+  </joint>
+  <link name="laser_frame" />
+  <joint name="lidar_to_laser_frame" type="fixed">
+    <parent link="lidar_link" />
+    <child link="laser_frame" />
+    <origin xyz="0 0 0.011257" rpy="0 0 0" />
+  </joint>
+  <!-- Corpo central OpenArm 2 (body_link0), sem braços ou pinças. -->
+  <link name="openarm_chest_link">
+    <visual name="openarm_chest_visual">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/body_link0.dae"
+              scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision name="openarm_chest_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/body_link0.dae"
+              scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <!-- Massa/inércia do peito isolado a confirmar; 13,89 kg da fonte inclui o perfil e a base removidos. -->
+  </link>
+  <joint name="base_to_openarm_chest" type="fixed">
+    <parent link="base_link" />
+    <child link="openarm_chest_link" />
+    <origin xyz="-0.10 0 0.25" rpy="0 0 0" />
+  </joint>
+  <!-- Camera RealSense D457 no suporte frontal da viga original da ROSIE. -->
+  <link name="camera_link">
+    <inertial>
+      <mass value="0.15" />
+      <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4" />
+    </inertial>
+    <visual>
+      <!-- Corpo da D457: 124 x 29 x 36 mm; camera_link fica na face da frente -->
+      <origin xyz="-0.018 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.036 0.124 0.029" />
+      </geometry>
+      <material name="camera_silver">
+        <color rgba="0.75 0.75 0.78 1.0" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.018 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.036 0.124 0.029" />
+      </geometry>
+    </collision>
+  </link>
+  <!-- Reta (0 grau), como no robo fisico desde 2026-11-13 (o Joao nivelou a
+       camera). De 2026-10-29 a 2026-11-22 ficou inclinada 20 graus para baixo
+       (pitch 0.349 rad): com ela, o YOLO chamava as garrafas de "toothbrush"
+       no Gazebo. -->
+  <joint name="base_to_camera_mount" type="fixed">
+    <parent link="base_link" />
+    <child link="camera_link" />
+    <origin xyz="-0.020 0 1.023" rpy="0 0 0" />
+  </joint>
+  <link name="camera_depth_frame" />
+  <joint name="camera_depth_joint" type="fixed">
+    <parent link="camera_link" />
+    <child link="camera_depth_frame" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="camera_depth_optical_frame" />
+  <joint name="camera_depth_optical_joint" type="fixed">
+    <parent link="camera_depth_frame" />
+    <child link="camera_depth_optical_frame" />
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 -1.57079632679" />
+  </joint>
+  <!-- Lente RGB: fica a 59 mm a direita da lente de profundidade (D455/D457) -->
+  <link name="camera_color_frame" />
+  <joint name="camera_color_joint" type="fixed">
+    <parent link="camera_link" />
+    <child link="camera_color_frame" />
+    <origin xyz="0 -0.059 0" rpy="0 0 0" />
+  </joint>
+  <link name="camera_color_optical_frame" />
+  <joint name="camera_color_optical_joint" type="fixed">
+    <parent link="camera_color_frame" />
+    <child link="camera_color_optical_frame" />
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 -1.57079632679" />
+  </joint>
+
+  <!-- OpenArm 2 bimanual: 7 juntas por braço e pinça mimética. Montagem no peito filtrado. -->
+  <link name="openarm_left_base_link">
+      <visual name="openarm_left_base_link_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/base_link.dae" scale="1 -1 1" />
+        </geometry>
+        <material name="openarm_left_base_link_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_base_link_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/base_link.stl" scale="1 -1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="0.00253123748061566 0.0258185540330169 2.70658291858903e-05" />
+        <mass value="1.1432284943239561" />
+        <inertia ixx="0.00113607806226198" ixy="-3.81487993180929e-07" ixz="1.09161247709715e-08" iyy="0.00159935208714031" iyz="-2.7521421737084e-08" izz="0.000750541980863571" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_left_base_link_mount_joint" type="fixed">
+      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.03 0.697" />
+      <parent link="openarm_chest_link" />
+      <child link="openarm_left_base_link" />
+    </joint>
+  <link name="openarm_left_link1">
+      <visual name="openarm_left_link1_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link1.dae" scale="1 -1 1" />
+        </geometry>
+        <material name="openarm_left_link1_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_link1_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link1.stl" scale="1 -1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="0.000900350355624244 0.0444659716892874 2.88441021165683e-05" />
+        <mass value="1.1416684646202298" />
+        <inertia ixx="0.0010943212038551" ixy="-9.41628673674543e-06" ixz="4.53422182483102e-08" iyy="0.000759199728161993" iyz="-6.66755698859637e-08" izz="0.000670659201019629" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_left_joint1" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0.0625 0" />
+      <parent link="openarm_left_base_link" />
+      <child link="openarm_left_link1" />
+      <axis xyz="0 1 0" />
+      <limit effort="40" lower="-3.4907" upper="1.3963" velocity="16.755" />
+    </joint>
+  <link name="openarm_left_link2">
+      <visual name="openarm_left_link2_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link2.dae" scale="1 -1 1" />
+        </geometry>
+        <material name="openarm_left_link2_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_link2_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link2.stl" scale="1 -1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.0247184924346635 -7.60578399428002e-08 -0.0312643102292087" />
+        <mass value="0.2775092746011571" />
+        <inertia ixx="0.000153588833784759" ixy="2.94422592188677e-10" ixz="5.21056076779068e-06" iyy="0.000113062180225725" iyz="-3.75816911469744e-10" izz="8.22999351863579e-05" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_left_joint2" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0.0600000000000001 0" />
+      <parent link="openarm_left_link1" />
+      <child link="openarm_left_link2" />
+      <axis xyz="-1 0 0" />
+      <limit effort="40" lower="-3.3161" upper="0.17453" velocity="16.755" />
+    </joint>
+  <link name="openarm_left_link3">
+      <visual name="openarm_left_link3_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link3.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_left_link3_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_link3_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link3.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.00300861804638783 -0.000514813312550808 -0.109368241429434" />
+        <mass value="1.073863338202347" />
+        <inertia ixx="0.00128939636591746" ixy="-2.29951046666492e-07" ixz="-6.76161926984358e-05" iyy="0.00114018992179734" iyz="-1.06260802872572e-05" izz="0.000559765478676303" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_left_joint3" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 -0.0662500000000008" />
+      <parent link="openarm_left_link2" />
+      <child link="openarm_left_link3" />
+      <axis xyz="0 0 -1" />
+      <limit effort="27" lower="-1.5708" upper="1.5708" velocity="5.4454" />
+    </joint>
+  <link name="openarm_left_link4">
+      <visual name="openarm_left_link4_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link4.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_left_link4_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_link4_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link4.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.00310326243752606 -0.00136538979048502 -0.0574601379354351" />
+        <mass value="0.6348534566833373" />
+        <inertia ixx="0.0004690036047182" ixy="5.63626910265645e-06" ixz="-1.77877991597693e-06" iyy="0.000433926270522842" iyz="3.41757797773822e-06" izz="0.000245211429759716" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_left_joint4" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 -0.15375" />
+      <parent link="openarm_left_link3" />
+      <child link="openarm_left_link4" />
+      <axis xyz="0 -1 0" />
+      <limit effort="27" lower="0" upper="2.4435" velocity="5.4454" />
+    </joint>
+  <link name="openarm_left_link5">
+      <visual name="openarm_left_link5_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link5.dae" scale="1 -1 1" />
+        </geometry>
+        <material name="openarm_left_link5_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_link5_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link5.stl" scale="1 -1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.000737188580130584 0.000412406544351845 -0.047093829077211" />
+        <mass value="0.6156588026168502" />
+        <inertia ixx="0.000279653368752989" ixy="-3.31745289972445e-06" ixz="7.68097311403736e-07" iyy="0.000334599623120095" iyz="1.49934409279756e-07" izz="0.000176662464388138" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_left_joint5" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 -0.0955000000000005" />
+      <parent link="openarm_left_link4" />
+      <child link="openarm_left_link5" />
+      <axis xyz="0 0 -1" />
+      <limit effort="7" lower="-1.5708" upper="1.5708" velocity="20.944" />
+    </joint>
+  <link name="openarm_left_link6">
+      <visual name="openarm_left_link6_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link6.dae" scale="1 -1 1" />
+        </geometry>
+        <material name="openarm_left_link6_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_link6_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link6.stl" scale="1 -1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="2.27438423593244e-05 -0.00068649602098908 5.44000494765995e-05" />
+        <mass value="0.475202773187987" />
+        <inertia ixx="0.000179275941446964" ixy="-6.58439346712228e-08" ixz="-3.37101167120887e-08" iyy="0.000136247512758587" iyz="-3.32253600295544e-08" izz="0.000135340695937386" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_left_joint6" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 -0.120499999999998" />
+      <parent link="openarm_left_link5" />
+      <child link="openarm_left_link6" />
+      <axis xyz="0 -1 0" />
+      <limit effort="7" lower="-0.7854" upper="0.7854" velocity="20.944" />
+    </joint>
+  <joint name="openarm_left_joint7" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <parent link="openarm_left_link6" />
+      <child link="openarm_left_ee_base_link" />
+      <axis xyz="1 0 0" />
+      <limit effort="7" lower="-1.5708" upper="1.5708" velocity="20.944" />
+    </joint>
+  <link name="openarm_left_ee_base_link">
+      <visual name="openarm_left_ee_base_link_visual">
+        <origin rpy="0.0 -0.0 0.0" xyz="0.0205 -0.0 0.0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/visual/ee_base_link.dae" scale="1 -1 1" />
+        </geometry>
+        <material name="openarm_left_ee_base_link_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_ee_base_link_collision">
+        <origin rpy="0.0 -0.0 0.0" xyz="0.0205 -0.0 0.0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/collision/ee_base_link.stl" scale="1 -1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0.0 -0.0 0.0" xyz="0.0137902 -0.0084073 -0.05938" />
+        <mass value="0.52832" />
+        <inertia ixx="0.00021911" ixy="-4.1683e-06" ixz="1.4043e-06" iyy="0.00015627" iyz="1.5124e-06" izz="0.0001659" />
+      </inertial>
+    </link>
+
+  <link name="openarm_left_ee_link1">
+      <visual name="openarm_left_ee_link1_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/visual/finger_inner.dae" scale="1 -1 1" />
+        </geometry>
+        <material name="openarm_left_ee_link1_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_ee_link1_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/collision/finger_inner.stl" scale="1 -1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.0124990911725494 -0.00176592789915655 -0.0241663193888537" />
+        <mass value="0.125979047366671" />
+        <inertia ixx="3.61105363396623e-05" ixy="-1.35880208293387e-06" ixz="7.13916341634141e-06" iyy="3.62137424319396e-05" iyz="3.60343788693423e-06" izz="1.74958961632907e-05" />
+      </inertial>
+    </link>
+
+  <link name="openarm_left_ee_link2">
+      <visual name="openarm_left_ee_link2_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/visual/finger_outer.dae" scale="1 -1 1" />
+        </geometry>
+        <material name="openarm_left_ee_link2_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_left_ee_link2_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/collision/finger_outer.stl" scale="1 -1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.012796 0.0020183 -0.026792" />
+        <mass value="0.11372" />
+        <inertia ixx="3.4565e-05" ixy="1.3392e-06" ixz="7.1576e-06" iyy="3.5306e-05" iyz="-3.7172e-06" izz="1.6571e-05" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_left_finger_joint1" type="revolute">
+      <origin rpy="0.0 -0.0 0.0" xyz="-0.0014300000000005003 -0.0180000000000009 -0.0680000000000174" />
+      <parent link="openarm_left_ee_base_link" />
+      <child link="openarm_left_ee_link1" />
+      <axis xyz="-1 0 0" />
+      <limit effort="7" lower="0" upper="0.7854" velocity="5" />
+    </joint>
+  <joint name="openarm_left_finger_joint2" type="revolute">
+      <origin rpy="0.0 -0.0 0.0" xyz="-0.0014300000000005003 0.0180000000000012 -0.0680000000000215" />
+      <parent link="openarm_left_ee_base_link" />
+      <child link="openarm_left_ee_link2" />
+      <axis xyz="1 0 0" />
+      <limit effort="7" lower="0" upper="0.7854" velocity="5" />
+      <mimic joint="openarm_left_finger_joint1" multiplier="1" offset="0" />
+    </joint>
+  <link name="openarm_right_base_link">
+      <visual name="openarm_right_base_link_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/base_link.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_base_link_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_base_link_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/base_link.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="0.00253123748061566 -0.0258185540330169 2.70658291858903e-05" />
+        <mass value="1.1432284943239561" />
+        <inertia ixx="0.00113607806226198" ixy="3.81487993180929e-07" ixz="1.09161247709715e-08" iyy="0.00159935208714031" iyz="2.7521421737084e-08" izz="0.000750541980863571" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_right_base_link_mount_joint" type="fixed">
+      <origin rpy="0.0 0.0 0.0" xyz="0.0 -0.03 0.697" />
+      <parent link="openarm_chest_link" />
+      <child link="openarm_right_base_link" />
+    </joint>
+  <link name="openarm_right_link1">
+      <visual name="openarm_right_link1_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link1.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_link1_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_link1_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link1.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="0.000900350355624244 -0.0444659716892874 2.88441021165683e-05" />
+        <mass value="1.1416684646202298" />
+        <inertia ixx="0.0010943212038551" ixy="9.41628673674543e-06" ixz="4.53422182483102e-08" iyy="0.000759199728161993" iyz="6.66755698859637e-08" izz="0.000670659201019629" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_right_joint1" type="revolute">
+      <origin rpy="0 0 0" xyz="0 -0.0625 0" />
+      <parent link="openarm_right_base_link" />
+      <child link="openarm_right_link1" />
+      <axis xyz="0 -1 0" />
+      <limit effort="40" lower="-1.3963" upper="3.4907" velocity="16.755" />
+    </joint>
+  <link name="openarm_right_link2">
+      <visual name="openarm_right_link2_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link2.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_link2_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_link2_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link2.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.0247184924346635 7.60578399428002e-08 -0.0312643102292087" />
+        <mass value="0.2775092746011571" />
+        <inertia ixx="0.000153588833784759" ixy="-2.94422592188677e-10" ixz="5.21056076779068e-06" iyy="0.000113062180225725" iyz="3.75816911469744e-10" izz="8.22999351863579e-05" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_right_joint2" type="revolute">
+      <origin rpy="0 0 0" xyz="0 -0.0600000000000001 0" />
+      <parent link="openarm_right_link1" />
+      <child link="openarm_right_link2" />
+      <axis xyz="-1 0 0" />
+      <limit effort="40" lower="-0.17453" upper="3.3161" velocity="16.755" />
+    </joint>
+  <link name="openarm_right_link3">
+      <visual name="openarm_right_link3_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link3.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_link3_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_link3_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link3.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.00300861804638783 -0.000514813312550808 -0.109368241429434" />
+        <mass value="1.073863338202347" />
+        <inertia ixx="0.00128939636591746" ixy="-2.29951046666492e-07" ixz="-6.76161926984358e-05" iyy="0.00114018992179734" iyz="-1.06260802872572e-05" izz="0.000559765478676303" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_right_joint3" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 -0.0662500000000008" />
+      <parent link="openarm_right_link2" />
+      <child link="openarm_right_link3" />
+      <axis xyz="0 0 -1" />
+      <limit effort="27" lower="-1.5708" upper="1.5708" velocity="5.4454" />
+    </joint>
+  <link name="openarm_right_link4">
+      <visual name="openarm_right_link4_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link4.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_link4_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_link4_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link4.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.00310326243752606 -0.00136538979048502 -0.0574601379354351" />
+        <mass value="0.6348534566833373" />
+        <inertia ixx="0.0004690036047182" ixy="5.63626910265645e-06" ixz="-1.77877991597693e-06" iyy="0.000433926270522842" iyz="3.41757797773822e-06" izz="0.000245211429759716" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_right_joint4" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 -0.15375" />
+      <parent link="openarm_right_link3" />
+      <child link="openarm_right_link4" />
+      <axis xyz="0 -1 0" />
+      <limit effort="27" lower="0" upper="2.4435" velocity="5.4454" />
+    </joint>
+  <link name="openarm_right_link5">
+      <visual name="openarm_right_link5_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link5.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_link5_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_link5_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link5.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.000737188580130584 -0.000412406544351845 -0.047093829077211" />
+        <mass value="0.6156588026168502" />
+        <inertia ixx="0.000279653368752989" ixy="3.31745289972445e-06" ixz="7.68097311403736e-07" iyy="0.000334599623120095" iyz="-1.49934409279756e-07" izz="0.000176662464388138" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_right_joint5" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 -0.0955000000000005" />
+      <parent link="openarm_right_link4" />
+      <child link="openarm_right_link5" />
+      <axis xyz="0 0 -1" />
+      <limit effort="7" lower="-1.5708" upper="1.5708" velocity="20.944" />
+    </joint>
+  <link name="openarm_right_link6">
+      <visual name="openarm_right_link6_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/visual/link6.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_link6_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_link6_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/arm/collision/link6.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="2.27438423593244e-05 0.00068649602098908 5.44000494765995e-05" />
+        <mass value="0.475202773187987" />
+        <inertia ixx="0.000179275941446964" ixy="6.58439346712228e-08" ixz="-3.37101167120887e-08" iyy="0.000136247512758587" iyz="3.32253600295544e-08" izz="0.000135340695937386" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_right_joint6" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 -0.120499999999998" />
+      <parent link="openarm_right_link5" />
+      <child link="openarm_right_link6" />
+      <axis xyz="0 1 0" />
+      <limit effort="7" lower="-0.7854" upper="0.7854" velocity="20.944" />
+    </joint>
+  <joint name="openarm_right_joint7" type="revolute">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <parent link="openarm_right_link6" />
+      <child link="openarm_right_ee_base_link" />
+      <axis xyz="1 0 0" />
+      <limit effort="7" lower="-1.5708" upper="1.5708" velocity="20.944" />
+    </joint>
+  <link name="openarm_right_ee_base_link">
+      <visual name="openarm_right_ee_base_link_visual">
+        <origin rpy="0.0 -0.0 0.0" xyz="0.0205 0.0 0.0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/visual/ee_base_link.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_ee_base_link_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_ee_base_link_collision">
+        <origin rpy="0.0 -0.0 0.0" xyz="0.0205 0.0 0.0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/collision/ee_base_link.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0.0 -0.0 0.0" xyz="0.0137902 0.0084073 -0.05938" />
+        <mass value="0.52832" />
+        <inertia ixx="0.00021911" ixy="4.1683e-06" ixz="1.4043e-06" iyy="0.00015627" iyz="-1.5124e-06" izz="0.0001659" />
+      </inertial>
+    </link>
+
+  <link name="openarm_right_ee_link1">
+      <visual name="openarm_right_ee_link1_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/visual/finger_inner.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_ee_link1_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_ee_link1_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/collision/finger_inner.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.0124990911725494 0.00176592789915655 -0.0241663193888537" />
+        <mass value="0.125979047366671" />
+        <inertia ixx="3.61105363396623e-05" ixy="1.35880208293387e-06" ixz="7.13916341634141e-06" iyy="3.62137424319396e-05" iyz="-3.60343788693423e-06" izz="1.74958961632907e-05" />
+      </inertial>
+    </link>
+
+  <link name="openarm_right_ee_link2">
+      <visual name="openarm_right_ee_link2_visual">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/visual/finger_outer.dae" scale="1 1 1" />
+        </geometry>
+        <material name="openarm_right_ee_link2_material">
+          <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        </material>
+      </visual>
+      <collision name="openarm_right_ee_link2_collision">
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <mesh filename="package://rosie_moveit_config/meshes/openarm_v2/pinch_gripper/collision/finger_outer.stl" scale="1 1 1" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.012796 -0.0020183 -0.026792" />
+        <mass value="0.11372" />
+        <inertia ixx="3.4565e-05" ixy="-1.3392e-06" ixz="7.1576e-06" iyy="3.5306e-05" iyz="3.7172e-06" izz="1.6571e-05" />
+      </inertial>
+    </link>
+
+  <joint name="openarm_right_finger_joint1" type="revolute">
+      <origin rpy="0.0 -0.0 0.0" xyz="-0.0014300000000005003 0.0180000000000009 -0.0680000000000174" />
+      <parent link="openarm_right_ee_base_link" />
+      <child link="openarm_right_ee_link1" />
+      <axis xyz="-1 0 0" />
+      <limit effort="7" lower="-0.7854" upper="0" velocity="5" />
+      <!-- Amortecimento (Gazebo): forca pequena fecha o dedo devagar -->
+      <dynamics damping="0.05" friction="0.0" />
+    </joint>
+  <joint name="openarm_right_finger_joint2" type="revolute">
+      <origin rpy="0.0 -0.0 0.0" xyz="-0.0014300000000005003 -0.0180000000000012 -0.0680000000000215" />
+      <parent link="openarm_right_ee_base_link" />
+      <child link="openarm_right_ee_link2" />
+      <axis xyz="1 0 0" />
+      <limit effort="7" lower="-0.7854" upper="0" velocity="5" />
+      <dynamics damping="0.05" friction="0.0" />
+      <mimic joint="openarm_right_finger_joint1" multiplier="1" offset="0" />
+    </joint>
+  <!-- Lastro (so simulacao): os bracos OpenArm (~12 kg) jogam o centro de massa
+       5,7 cm atras das rodas; o robo deitava nos rodizios traseiros e escorregava
+       sozinho para tras. 8 kg na frente, embaixo da base, trazem o centro de massa
+       para cima do eixo das rodas. Massa e posicao a confirmar com o robo real. -->
+  <link name="sim_ballast_link">
+    <inertial>
+      <mass value="8.0" />
+      <inertia ixx="0.02" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.02" />
+    </inertial>
+  </link>
+  <joint name="base_to_sim_ballast" type="fixed">
+    <parent link="base_link" />
+    <child link="sim_ballast_link" />
+    <origin xyz="0.17 0 0.05" rpy="0 0 0" />
+  </joint>
+  <ros2_control name="OpenArmGazeboSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <joint name="openarm_left_joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_left_joint2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_left_joint3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_left_joint4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_left_joint5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_left_joint6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_left_joint7">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_left_finger_joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <!-- Braco direito por velocidade (so no Gazebo): com "position" o
+         gazebo_ros2_control teleporta as juntas, o atrito dos dedos nao
+         carrega objetos e o tranco empurra a base. Ganhos no
+         config/openarm_controllers.yaml do rosie_moveit_config
+         (home-ROSIE-manipulation). O braco esquerdo (nao usado na
+         competicao) continua por posicao. Nao usar "position_pid": no
+         plugin 0.4.10 ele deixa todas as juntas de posicao sem ganho. -->
+    <joint name="openarm_right_joint1">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_right_joint2">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_right_joint3">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_right_joint4">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_right_joint5">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_right_joint6">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_right_joint7">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <!-- Garra direita por forca (N.m em cada dedo; negativo abre). O mimic
+         nao funciona no plugin, entao os dois dedos sao comandados juntos
+         pelo openarm_right_gripper_controller. -->
+    <joint name="openarm_right_finger_joint1">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="openarm_right_finger_joint2">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+  <gazebo>
+    <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+      <parameters>$(find rosie_moveit_config)/config/openarm_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+  <!-- Atrito e contato (kp/kd/minDepth/maxVel nas rodas: contato mais
+       macio, distribui melhor o peso entre as superficies).
+       Rodizios com mu 0.1 (antes 0.0): segura o robo quando os bracos se
+       movem. Acima de ~0.3 o robo passa a ter dificuldade para girar.
+       Rodizios com contato rigido (sem kp/kd): com o contato macio
+       (kp 500000, kd 10) o robo quicava nos rodizios e tombava para tras
+       quando o braco saia da estante. -->
+  <gazebo reference="front_left_caster_wheel_link">
+    <mu1>0.1</mu1>
+    <mu2>0.1</mu2>
+  </gazebo>
+  <gazebo reference="front_right_caster_wheel_link">
+    <mu1>0.1</mu1>
+    <mu2>0.1</mu2>
+  </gazebo>
+  <gazebo reference="rear_left_caster_wheel_link">
+    <mu1>0.1</mu1>
+    <mu2>0.1</mu2>
+  </gazebo>
+  <gazebo reference="rear_right_caster_wheel_link">
+    <mu1>0.1</mu1>
+    <mu2>0.1</mu2>
+  </gazebo>
+  <gazebo reference="left_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+    <kp>500000.0</kp>
+    <kd>10.0</kd>
+    <minDepth>0.001</minDepth>
+    <maxVel>0.1</maxVel>
+  </gazebo>
+  <gazebo reference="right_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+    <kp>500000.0</kp>
+    <kd>10.0</kd>
+    <minDepth>0.001</minDepth>
+    <maxVel>0.1</maxVel>
+  </gazebo>
+  <!-- Camera D457 simulada (cor + profundidade alinhada + nuvem de pontos).
+       Publica nos mesmos topicos do driver realsense2_camera com
+       align_depth.enable:=true:
+         /camera/camera/color/image_raw                     (RGB, bgr8)
+         /camera/camera/color/camera_info
+         /camera/camera/aligned_depth_to_color/image_meters (32FC1, em metros)
+         /camera/camera/aligned_depth_to_color/camera_info
+         /camera/camera/depth/color/points
+       O driver real publica a profundidade em 16UC1 (milimetros) em
+       /camera/camera/aligned_depth_to_color/image_raw. O Gazebo so gera em
+       metros, por isso publica em image_meters; a conversao para milimetros
+       fica no launch da simulacao (home-ROSIE-bringup).
+       Resolucao reduzida (640x360, 15 Hz) para rodar em PC sem placa de video. -->
+  <gazebo reference="camera_link">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+  <gazebo reference="camera_color_frame">
+    <sensor type="depth" name="d457">
+      <always_on>true</always_on>
+      <update_rate>15</update_rate>
+      <visualize>false</visualize>
+      <camera>
+        <!-- 87 graus na horizontal, como a profundidade da D457 -->
+        <horizontal_fov>1.518</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>360</height>
+          <format>B8G8R8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>20.0</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>
+        </noise>
+      </camera>
+      <plugin name="d457_controller" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>camera</namespace>
+          <remapping>camera/image_raw:=camera/color/image_raw</remapping>
+          <remapping>camera/camera_info:=camera/color/camera_info</remapping>
+          <remapping>camera/depth/image_raw:=camera/aligned_depth_to_color/image_meters</remapping>
+          <remapping>camera/depth/camera_info:=camera/aligned_depth_to_color/camera_info</remapping>
+          <remapping>camera/points:=camera/depth/color/points</remapping>
+        </ros>
+        <camera_name>camera</camera_name>
+        <frame_name>camera_color_optical_frame</frame_name>
+        <!-- Faixa util da D457 (de ~0.4 m ate ~6 m) -->
+        <min_depth>0.4</min_depth>
+        <max_depth>6.0</max_depth>
+      </plugin>
+    </sensor>
+  </gazebo>
+  <!-- Tracao diferencial -->
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <update_rate>50</update_rate>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.287832</wheel_separation>
+      <wheel_diameter>0.15</wheel_diameter>
+      <max_wheel_torque>20</max_wheel_torque>
+      <max_wheel_acceleration>1.0</max_wheel_acceleration>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>true</publish_wheel_tf>
+    </plugin>
+  </gazebo>
+</robot>

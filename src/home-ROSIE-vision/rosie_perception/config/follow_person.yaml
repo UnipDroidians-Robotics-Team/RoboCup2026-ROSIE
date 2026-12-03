@@ -1,0 +1,61 @@
+follow_person:
+  ros__parameters:
+    persons_topic: /rosie/vision/persons
+    global_frame: map
+    position_timeout: 1.0
+    # Validade da medição facial publicada em /rosie/vision/eyes_target.
+    eyes_target_timeout: 0.8
+    # Apenas visualização: amarelo quando usa TF mais recente em vez do instante da imagem.
+    allow_latest_tf: true
+    tf_max_age: 3.0
+    centering_enabled: true
+    centering_timeout: 0.6
+    centering_max_image_age: 0.8
+    centering_yield_time: 1.0
+    # Giro rápido o bastante para a pessoa não sair da imagem: a 1,2 m, alguém
+    # andando de lado a 1,4 m/s gira ~1,2 rad/s em volta do robô. Mais que isso,
+    # com ~0,3 s de atraso da imagem, passa do ponto e oscila.
+    centering_gain: 1.5
+    centering_max_speed: 1.2
+    centering_min_speed: 0.08
+    centering_stop_error: 0.08
+    centering_start_error: 0.14
+    # Alcança 1,2 rad/s em ~0,4 s (0,6 levava 2 s), igual ao DWB do Nav2 (3,2).
+    centering_acceleration: 3.0
+    # Ative com perception.launch.py navigation:=true com o launch habitual do Nav2.
+    navigation_enabled: false
+    # Exclusivo do teste por gesto: launch follow_raised_hand:=true ativa pose e Nav2.
+    follow_raised_hand: false
+    approach_raised_hand: false
+    action_cancel_timeout: 5.0
+    raised_hand_hold_seconds: 1.0
+    raised_hand_max_gap: 0.6
+    raised_hand_confidence: 0.6
+    raised_hand_height_margin: 0.05
+    raised_hand_max_image_age: 0.8
+    navigation_base_frame: base_link
+    # Falha/rejeição do Nav2 não encerra o seguimento. Intervalo entre tentativas.
+    navigation_retry_interval: 2.0
+    # Seguimento contínuo: caminho do XML da BT de seguimento NA MÁQUINA DO NAV2
+    # (NUC), ex.: <workspace>/install/launch_rosie/share/launch_rosie/behaviors/follow_person.xml
+    # Com a BT, uma única action do Nav2 recebe o destino novo por este tópico
+    # (GoalUpdater) e nunca termina ao chegar. Vazio: metas novas substituem a
+    # anterior (modo antigo), mas sem cancelar nas perdas curtas.
+    follow_behavior_tree: ""
+    follow_goal_update_topic: /goal_update
+    # Alvo sumido por target_loss_timeout (pedido pela Interaction): avisa
+    # TARGET_LOST uma vez e continua procurando; só encerra após este tempo.
+    follow_give_up_seconds: 60.0
+    # Distâncias do SEGUIMENTO (service e action FollowPerson). As actions
+    # ApproachPerson/ApproachRaisedHand usam a distância da própria goal (1,0 m).
+    # Segue mantendo 1,4 m; só gira no lugar abaixo de 1,2 m e volta a andar
+    # acima de 1,5 m (faixa curta, só para não oscilar).
+    approach_distance: 1.4
+    approach_min_distance: 0.10
+    approach_min_angle: 0.15
+    approach_interval: 0.2
+    approach_alpha: 0.5
+    # Próximo: goal na posição atual, orientado para a pessoa (tudo pelo Nav2).
+    approach_near_distance: 1.2
+    approach_resume_distance: 1.5
+    approach_near_min_angle: 0.03

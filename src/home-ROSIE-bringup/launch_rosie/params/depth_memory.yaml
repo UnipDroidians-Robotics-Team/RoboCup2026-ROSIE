@@ -1,0 +1,26 @@
+depth_memory:
+  ros__parameters:
+    memory_frame: odom
+    base_frame: base_footprint
+    voxel_size: 0.05  # Must match geometry_layer.voxel_size in both costmaps.
+    memory_radius: 3.0  # Bounds geometry, NOT object size or inflation.
+    confirmations: 3
+    clear_confirmations: 3
+    temporary_obstacle_time: 3.0  # People/unknown: expire after last actual depth hit.
+    static_min_duration: 2.0  # Repeated synchronized non-person evidence before permanence.
+    max_cells: 60000
+    min_height: 0.08
+    max_height: 1.8
+    sensor_timeout: 0.6
+    tf_max_age: 0.5
+    # Current square 42 cm body, 2 cm footprint padding per side.
+    footprint_half_x: 0.23
+    footprint_half_y: 0.23
+    self_half_x: 0.21
+    self_half_y: 0.21
+    max_linear: 0.16
+    max_angular: 2.0
+    # Conservative initial braking model; verify physically before increasing speed.
+    reaction_time: 0.3
+    linear_deceleration: 0.3
+    angular_deceleration: 1.5
