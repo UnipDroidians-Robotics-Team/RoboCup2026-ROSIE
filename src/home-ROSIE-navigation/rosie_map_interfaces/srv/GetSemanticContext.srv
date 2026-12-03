@@ -1,0 +1,6 @@
+bool full
+---
+bool success
+string map_name
+string json
+string message

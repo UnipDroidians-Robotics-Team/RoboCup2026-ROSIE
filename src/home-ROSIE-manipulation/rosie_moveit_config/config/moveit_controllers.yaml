@@ -1,0 +1,46 @@
+# O MoveIt manda a trajetoria de cada braco para o controlador definido
+# em config/openarm_controllers.yaml (deste pacote).
+# A garra continua no openarm_right_gripper_controller (ForwardCommandController),
+# que recebe o angulo direto pelo topico
+# /openarm_right_gripper_controller/commands; o MoveIt nao executa a garra.
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+
+moveit_simple_controller_manager:
+  controller_names:
+    - openarm_right_arm_controller
+    - openarm_left_arm_controller
+
+  openarm_right_arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints:
+      - openarm_right_joint1
+      - openarm_right_joint2
+      - openarm_right_joint3
+      - openarm_right_joint4
+      - openarm_right_joint5
+      - openarm_right_joint6
+      - openarm_right_joint7
+
+  # Braco esquerdo (desde 2026-11-25): no braco real, a mesma ponte (arm_bridge) serve as
+  # duas acoes. No Gazebo nao ha controlador do esquerdo (so planejar).
+  openarm_left_arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints:
+      - openarm_left_joint1
+      - openarm_left_joint2
+      - openarm_left_joint3
+      - openarm_left_joint4
+      - openarm_left_joint5
+      - openarm_left_joint6
+      - openarm_left_joint7
+
+trajectory_execution:
+  allowed_execution_duration_scaling: 2.0
+  # 5 s (era 1): no braco real a ponte (arm_bridge) espera ate 4 s no fim de cada
+  # trajetoria para corrigir o motor que cedeu com o peso (hold_time do right_arm.yaml)
+  allowed_goal_duration_margin: 5.0
+  allowed_start_tolerance: 0.05

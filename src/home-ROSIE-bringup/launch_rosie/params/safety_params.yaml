@@ -1,0 +1,10 @@
+safety_governor:
+  ros__parameters:
+    # Editar aqui e reiniciar o bringup para alterar os limites de saída.
+    # O nó lê esses parâmetros na inicialização (ros2 param set não reaplica).
+    max_linear: 0.3       # m/s
+    max_angular: 2.0       # rad/s; acompanha os dois perfis do Nav2.
+    stop_distance: 0.30
+    cmd_timeout: 0.5
+    sensor_timeout: 0.5
+    rate: 30.0

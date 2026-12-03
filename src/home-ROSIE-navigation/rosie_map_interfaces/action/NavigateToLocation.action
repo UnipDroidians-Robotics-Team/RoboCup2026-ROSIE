@@ -1,0 +1,15 @@
+# Location or region name resolved by /rosie/world/resolve_location.
+string query
+# 0 uses the server default; includes resolution and navigation.
+float32 timeout_seconds
+---
+bool success
+string message
+string canonical_name
+geometry_msgs/PoseStamped target_pose
+---
+string state
+# -1 until Nav2 supplies a distance.
+float32 distance_remaining
+string canonical_name
+geometry_msgs/PoseStamped target_pose

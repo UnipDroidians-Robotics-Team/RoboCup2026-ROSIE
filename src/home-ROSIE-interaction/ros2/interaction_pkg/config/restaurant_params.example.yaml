@@ -1,0 +1,10 @@
+# Copy and edit ONLY after the Manipulation server has been configured and
+# the team has performed controlled physical validation of the three slots.
+# The two boolean flags intentionally default to FALSE.
+rosie_interaction:
+  ros__parameters:
+    restaurant.add_location_service: "/rosie/maps/add_location"
+    restaurant.menu_items: ["water", "juice", "apple"]
+    restaurant.pick_class_map: ["water=bottle", "juice=bottle", "apple=apple"]
+    restaurant.tray_execution_enabled: false
+    restaurant.tray_object_id_verified: false

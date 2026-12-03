@@ -1,0 +1,33 @@
+PACOTE DE PROTEÇÃO DE CONTEXTO DA ROSIE — 06/11/2026
+
+Este ZIP CONTÉM APENAS DOCUMENTOS. Não altera código, launch nem teste.
+Arquivos:
+  docs/ROSIE_00_RETOMADA.md   — contexto compacto para novo chat
+  docs/ROSIE_01_DECISOES.md   — decisões e contratos técnicos
+  docs/ROSIE_02_CHECKLIST.md  — progresso, riscos e prioridades
+  docs/ROSIE_LEIA_PRIMEIRO.txt — comandos para instalar e manter
+
+APLICAÇÃO NA MÁQUINA (raiz de home-ROSIE-interaction):
+  unzip -o ~/Downloads/rosie_protecao_contexto_2026-11-06.zip -d .
+  git status --short --branch
+  git add docs/ROSIE_00_RETOMADA.md docs/ROSIE_01_DECISOES.md docs/ROSIE_02_CHECKLIST.md docs/ROSIE_LEIA_PRIMEIRO.txt
+  git diff --cached --check
+  git commit -m "docs: preserve ROSIE decisions progress and chat handoff"
+  git status --short --branch
+
+ANTES DE CONFIAR EM BACKUP REMOTO:
+  git remote -v
+  git branch -vv
+  # confira primeiro no GitHub que o repositório é PRIVADO!
+  git push -u origin feature/interaction-intents
+  # push NÃO cria PR; PR fica para revisão final acordada.
+
+RITUAL APÓS CADA NOVA ETAPA IMPLEMENTADA:
+  (1) Reexecutar testes e confirmar git status.
+  (2) Atualizar os três documentos com o commit, número de testes, pendências e decisões.
+  (3) Commitar documentação e fazer push na branch PRIVADA quando autorizado.
+  (4) Salvar um ZIP/cópia externa, com os arquivos de código; NÃO incluir tokens, .env ou imagens de pessoas sem permissão.
+  (5) Ao mudar de conversa, enviar novo ZIP e ROSIE_00_RETOMADA.md.
+
+Se preferir não fazer push agora, o ZIP do repositório continua sendo backup
+local, mas não substitui uma cópia externa nem protege contra perda do PC.

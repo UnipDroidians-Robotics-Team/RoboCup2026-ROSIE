@@ -1,0 +1,7 @@
+string query
+---
+bool success
+string canonical_name
+string region
+geometry_msgs/PoseStamped pose
+string message

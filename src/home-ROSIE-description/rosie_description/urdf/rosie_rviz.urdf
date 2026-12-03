@@ -1,0 +1,200 @@
+<?xml version="1.0"?>
+<!--
+  ROSie URDF v5 - ground-aligned for stacks that publish odom -> base_link.
+
+  REP-103:
+    +X = front
+    +Y = left
+    +Z = up
+
+  IMPORTANT:
+    - base_link is the ROOT of this URDF and is placed at ground level (z=0).
+    - base_footprint is a fixed child coincident with base_link.
+    - The robot geometry is shifted upward by the drive-wheel radius so no
+      geometry is below the z=0 map/odom plane when odom -> base_link has z=0.
+    - All wheel joints are fixed, therefore robot_state_publisher does NOT need
+      /joint_states for this model.
+    - map and odom are intentionally NOT defined here. They must be published by
+      SLAM/odometry nodes.
+-->
+<robot name="rosie">
+  <material name="body_gray">
+    <color rgba="0.55 0.55 0.55 1.0"/>
+  </material>
+  <material name="wheel_dark">
+    <color rgba="0.10 0.10 0.10 1.0"/>
+  </material>
+
+  <!--
+    Root frame used by the odometry stack.
+    z=0 is the floor plane.
+  -->
+  <link name="base_link">
+    <visual name="fixed_structure_visual">
+      <!-- Source base mesh was referenced to drive-wheel axle height. -->
+      <origin xyz="0 0 0.074971" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rosie_description/meshes/base_fixed.stl"/>
+      </geometry>
+      <material name="body_gray"/>
+    </visual>
+
+    <collision name="base_collision">
+      <origin xyz="0 0 0.134971" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.410 0.410 0.240"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Floor footprint. Kept coincident with base_link to avoid a second parent
+       for base_link when the odometry node already publishes odom -> base_link. -->
+  <link name="base_footprint"/>
+  <joint name="base_link_to_base_footprint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_footprint"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Complete LEFT drive wheel -->
+  <link name="left_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_description/meshes/left_wheel.stl"/>
+      </geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.075" length="0.040"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0.000000 0.143916 0.074971" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Complete RIGHT drive wheel -->
+  <link name="right_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_description/meshes/right_wheel.stl"/>
+      </geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.075" length="0.040"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0.000000 -0.143916 0.074971" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Passive caster wheel: front-left -->
+  <link name="front_left_caster_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_description/meshes/front_left_caster_wheel.stl"/>
+      </geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.026"/></geometry>
+    </collision>
+  </link>
+  <joint name="front_left_caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_left_caster_wheel_link"/>
+    <origin xyz="0.125379 0.148793 0.026946" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Passive caster wheel: front-right -->
+  <link name="front_right_caster_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_description/meshes/front_right_caster_wheel.stl"/>
+      </geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.026"/></geometry>
+    </collision>
+  </link>
+  <joint name="front_right_caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_right_caster_wheel_link"/>
+    <origin xyz="0.125029 -0.148599 0.026946" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Passive caster wheel: rear-left -->
+  <link name="rear_left_caster_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_description/meshes/rear_left_caster_wheel.stl"/>
+      </geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.026"/></geometry>
+    </collision>
+  </link>
+  <joint name="rear_left_caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_left_caster_wheel_link"/>
+    <origin xyz="-0.147080 0.125429 0.026946" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Passive caster wheel: rear-right -->
+  <link name="rear_right_caster_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rosie_description/meshes/rear_right_caster_wheel.stl"/>
+      </geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.026"/></geometry>
+    </collision>
+  </link>
+  <joint name="rear_right_caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_right_caster_wheel_link"/>
+    <origin xyz="-0.146051 -0.125071 0.026946" rpy="0 0 0"/>
+  </joint>
+
+  <!-- LiDAR body reference -->
+  <link name="lidar_link"/>
+  <joint name="base_link_to_lidar" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.169973 -0.001637 0.306001" rpy="0 0 3.14159"/>
+  </joint>
+
+  <!-- LaserScan frame. +X points to the front of the robot. -->
+  <link name="laser_frame"/>
+  <joint name="lidar_to_laser_frame" type="fixed">
+    <parent link="lidar_link"/>
+    <child link="laser_frame"/>
+    <origin xyz="0 0 0.011257" rpy="0 0 0"/>
+  </joint>
+  <!-- Centered, level RealSense body; camera driver owns its internal optical TFs. -->
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.025 0.090 0.025"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+  </link>
+  <joint name="base_link_to_camera" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="-0.04 0 1.0428" rpy="0.016081 -0.047110 0"/>
+  </joint>
+</robot>

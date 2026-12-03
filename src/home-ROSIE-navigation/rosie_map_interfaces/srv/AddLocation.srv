@@ -1,0 +1,11 @@
+string name
+string source
+float64 x
+float64 y
+float64 yaw
+string[] aliases
+bool overwrite
+---
+bool success
+string region
+string message

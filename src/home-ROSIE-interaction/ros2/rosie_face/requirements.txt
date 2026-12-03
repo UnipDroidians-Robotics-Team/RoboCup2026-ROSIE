@@ -1,0 +1,2 @@
+# Only needed if Pygame is not provided by the operating system.
+pygame>=2.5,<3

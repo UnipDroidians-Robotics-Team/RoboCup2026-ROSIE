@@ -1,0 +1,195 @@
+<?xml version="1.0"?>
+<!-- ROSie URDF unico: RViz (meshes) + Gazebo (inercia, diff_drive) -->
+<robot name="rosie">
+  <material name="body_gray"><color rgba="0.55 0.55 0.55 1.0"/></material>
+  <material name="wheel_dark"><color rgba="0.10 0.10 0.10 1.0"/></material>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0.13" rpy="0 0 0"/>
+      <mass value="8.0"/>
+      <inertia ixx="0.15" ixy="0" ixz="0" iyy="0.15" iyz="0" izz="0.20"/>
+    </inertial>
+    <visual name="fixed_structure_visual">
+      <origin xyz="0 0 0.074971" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rosie_description/meshes/base_fixed.stl"/>
+      </geometry>
+      <material name="body_gray"/>
+    </visual>
+    <collision name="base_collision">
+      <origin xyz="0 0 0.134971" rpy="0 0 0"/>
+      <geometry><box size="0.410 0.410 0.240"/></geometry>
+    </collision>
+  </link>
+
+  <link name="base_footprint"/>
+  <joint name="base_link_to_base_footprint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_footprint"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Roda esquerda -->
+  <link name="left_wheel_link">
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.0014" ixy="0" ixz="0" iyy="0.0014" iyz="0" izz="0.0014"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="package://rosie_description/meshes/left_wheel.stl"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry><cylinder radius="0.074970782" length="0.040"/></geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0.000000 0.143916 0.074970782" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Roda direita -->
+  <link name="right_wheel_link">
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.0014" ixy="0" ixz="0" iyy="0.0014" iyz="0" izz="0.0014"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="package://rosie_description/meshes/right_wheel.stl"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry><cylinder radius="0.074970782" length="0.040"/></geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0.000000 -0.143916 0.074970782" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Rodas bobas
+       CORRECAO: a esfera de colisao tinha raio 0.025354246 = altura do centro,
+       ou seja, tocava o chao em z=0 exatamente como as rodas motrizes, e os
+       castores dividiam o peso com elas. Agora o raio e' 0.0238 (fundo em
+       z ~ 0.0016 m), o mesmo vao de ~1.6 mm do robo real
+       (docs/geometry_verification.txt). O visual (STL) nao mudou. -->
+  <link name="front_left_caster_wheel_link">
+    <inertial><mass value="0.05"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial>
+    <visual>
+      <geometry><mesh filename="package://rosie_description/meshes/front_left_caster_wheel.stl"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision><geometry><sphere radius="0.0238"/></geometry></collision>
+  </link>
+  <joint name="front_left_caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_left_caster_wheel_link"/>
+    <origin xyz="0.125379 0.148793 0.025354246" rpy="0 0 0"/>
+  </joint>
+
+  <link name="front_right_caster_wheel_link">
+    <inertial><mass value="0.05"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial>
+    <visual>
+      <geometry><mesh filename="package://rosie_description/meshes/front_right_caster_wheel.stl"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision><geometry><sphere radius="0.0238"/></geometry></collision>
+  </link>
+  <joint name="front_right_caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_right_caster_wheel_link"/>
+    <origin xyz="0.125029 -0.148599 0.025354246" rpy="0 0 0"/>
+  </joint>
+
+  <link name="rear_left_caster_wheel_link">
+    <inertial><mass value="0.05"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial>
+    <visual>
+      <geometry><mesh filename="package://rosie_description/meshes/rear_left_caster_wheel.stl"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision><geometry><sphere radius="0.0238"/></geometry></collision>
+  </link>
+  <joint name="rear_left_caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_left_caster_wheel_link"/>
+    <origin xyz="-0.147080 0.125429 0.025354246" rpy="0 0 0"/>
+  </joint>
+
+  <link name="rear_right_caster_wheel_link">
+    <inertial><mass value="0.05"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial>
+    <visual>
+      <geometry><mesh filename="package://rosie_description/meshes/rear_right_caster_wheel.stl"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision><geometry><sphere radius="0.0238"/></geometry></collision>
+  </link>
+  <joint name="rear_right_caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_right_caster_wheel_link"/>
+    <origin xyz="-0.146051 -0.125071 0.025354246" rpy="0 0 0"/>
+  </joint>
+
+  <!-- LiDAR -->
+  <link name="lidar_link"/>
+  <joint name="base_link_to_lidar" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.169973 -0.001637 0.306001" rpy="0 0 3.14159"/>
+  </joint>
+  <link name="laser_frame"/>
+  <joint name="lidar_to_laser_frame" type="fixed">
+    <parent link="lidar_link"/>
+    <child link="laser_frame"/>
+    <origin xyz="0 0 0.011257" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Atrito e contato (kp/kd/minDepth/maxVel adicionados: contato mais
+       macio, distribui melhor o peso entre as superficies) -->
+  <gazebo reference="front_left_caster_wheel_link">
+    <mu1>0.0</mu1><mu2>0.0</mu2><kp>500000.0</kp><kd>10.0</kd>
+  </gazebo>
+  <gazebo reference="front_right_caster_wheel_link">
+    <mu1>0.0</mu1><mu2>0.0</mu2><kp>500000.0</kp><kd>10.0</kd>
+  </gazebo>
+  <gazebo reference="rear_left_caster_wheel_link">
+    <mu1>0.0</mu1><mu2>0.0</mu2><kp>500000.0</kp><kd>10.0</kd>
+  </gazebo>
+  <gazebo reference="rear_right_caster_wheel_link">
+    <mu1>0.0</mu1><mu2>0.0</mu2><kp>500000.0</kp><kd>10.0</kd>
+  </gazebo>
+  <gazebo reference="left_wheel_link">
+    <mu1>1.0</mu1><mu2>1.0</mu2><kp>500000.0</kp><kd>10.0</kd>
+    <minDepth>0.001</minDepth><maxVel>0.1</maxVel>
+  </gazebo>
+  <gazebo reference="right_wheel_link">
+    <mu1>1.0</mu1><mu2>1.0</mu2><kp>500000.0</kp><kd>10.0</kd>
+    <minDepth>0.001</minDepth><maxVel>0.1</maxVel>
+  </gazebo>
+
+  <!-- Tracao diferencial -->
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <update_rate>50</update_rate>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.287832</wheel_separation>
+      <wheel_diameter>0.15</wheel_diameter>
+      <max_wheel_torque>20</max_wheel_torque>
+      <max_wheel_acceleration>1.0</max_wheel_acceleration>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>true</publish_wheel_tf>
+    </plugin>
+  </gazebo>
+</robot>

@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!-- Cena da bolsa (prova 5.1, Human Robot Interaction Challenge): uma pessoa
+     de pe a ~1 m na frente do robo, um pouco para a direita (lado do braco).
+     A bolsa nao fica no mundo: quem poe e tira e o sim_bag_guest.py (o
+     "convidado de mentira"), que cria a bolsa na garra quando o robo pede e
+     liga o peso dela quando o robo agradece. Para isso o mundo carrega o
+     gazebo_ros_properties (servico /set_link_properties).
+     O boneco e o person_standing dos modelos da OSRF (github.com/osrf/gazebo_models),
+     baixado em ~/Documentos/droidians/staging/gazebo_models (fora dos
+     repositorios: malha de 4,5 MB e texturas grandes). Sem essa pasta, o
+     Gazebo so avisa e abre o mundo sem a pessoa. -->
+<sdf version="1.6">
+  <world name="rosie_bag">
+    <plugin name="gazebo_ros_properties" filename="libgazebo_ros_properties.so"/>
+    <include><uri>model://sun</uri></include>
+    <scene><ambient>0.6 0.6 0.6 1</ambient><background>0.8 0.8 0.8 1</background><shadows>false</shadows></scene>
+    <!-- Luz de frente (o sol do Gazebo ilumina so as costas do que o robo ve) -->
+    <light name="front_light" type="directional">
+      <cast_shadows>false</cast_shadows>
+      <diffuse>0.7 0.7 0.7 1</diffuse><specular>0.1 0.1 0.1 1</specular>
+      <direction>0.6 0.2 -0.75</direction>
+    </light>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="col"><geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <surface><friction><ode><mu>100</mu><mu2>50</mu2></ode></friction></surface></collision>
+        <visual name="vis"><cast_shadows>false</cast_shadows><geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <material><ambient>0.35 0.33 0.3 1</ambient><diffuse>0.35 0.33 0.3 1</diffuse></material></visual>
+      </link>
+    </model>
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <!-- Pessoa (parada, de frente para o robo) -->
+    <model name="guest">
+      <static>true</static>
+      <pose>1.05 -0.30 0 0 0 -1.5708</pose>
+      <link name="link">
+        <collision name="col">
+          <pose>0 0 0.02 0.04 0 0</pose>
+          <geometry><mesh><uri>file:///home/joao/Documentos/droidians/staging/gazebo_models/person_standing/meshes/standing.dae</uri></mesh></geometry>
+        </collision>
+        <visual name="vis">
+          <pose>0 0 0.02 0.04 0 0</pose>
+          <geometry><mesh><uri>file:///home/joao/Documentos/droidians/staging/gazebo_models/person_standing/meshes/standing.dae</uri></mesh></geometry>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

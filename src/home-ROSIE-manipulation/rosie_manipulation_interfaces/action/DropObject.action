@@ -1,0 +1,40 @@
+# Solta no chao, na frente do robo, o que esta na garra
+# (servidor: /rosie/manipulation/drop_object).
+#
+# BOLSA DA PROVA 5.1 (RoboCup@Home 2026, HRI Challenge): depois de pegar a
+# bolsa da mao do convidado (ManipulationTask, command "receive_bag") e de a
+# navegacao levar o robo ate onde o anfitriao mandou, mande este goal para
+# DEIXAR A BOLSA NO CHAO. (In English: drop what is in the gripper on the
+# floor in front of the robot, e.g. the guest's bag.)
+#
+# O robo precisa estar parado de frente para o ponto, com o chao livre uns
+# 50 cm a frente. A base nao anda e o braco nao procura lugar (diferente do
+# place_object): o braco vai um pouco para o lado direito do robo (onde fica
+# o braco; depois do receive_bag ja esta la), estica para a frente com o ombro
+# aberto para fora, abre a garra (com a bolsa, fala "I left the bag
+# here."), tira os dedos e volta para a posicao inicial (holding = "").
+# Depois, a bolsa fica na frente do robo: para sair, re ou giro.
+#
+# O goal nao tem campos: e so mandar (DropObject.Goal()).
+---
+bool success
+
+# Vazio quando deu certo. Codigos (em ingles):
+#   busy, not_holding, canceled, moveit_unavailable, planning_failed,
+#   timeout, internal_error
+string error_code
+
+# Explicacao para pessoas (em portugues)
+string message
+
+# O que foi solto ("bag" = a bolsa)
+string object_name
+
+# O que ficou na garra no fim ("" = nada)
+string holding
+---
+# Etapa atual (em ingles): placing, releasing, moving
+string stage
+
+# Explicacao da etapa (em portugues)
+string message

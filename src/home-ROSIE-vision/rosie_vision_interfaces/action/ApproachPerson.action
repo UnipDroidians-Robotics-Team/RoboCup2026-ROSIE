@@ -1,0 +1,26 @@
+# Wait until the target person is identified, approach, stop at `distance` and
+# finish. Like ApproachRaisedHand with identification as the trigger. Never keeps
+# following after arrival; use FollowPerson for continuous following.
+# A confirmed (face-recognized) name has priority. With an empty name, `id` is
+# a track_id; -1 selects the nearest visible person.
+string name
+int32 id -1
+# Whole task, including the wait for the target to be identified.
+float64 timeout_seconds 120.0
+# Longest gap without a usable target position after it was selected.
+float64 target_loss_timeout 5.0
+# Stop distance to the person, in meters (0.3 to 5.0).
+float64 distance 1.0
+---
+bool success
+string code
+string message
+int32 selected_id -1
+float64 final_distance -1.0
+---
+# Uppercase states: WAITING_TARGET, TARGET_SELECTED, APPROACHING, TARGET_LOST, STOPPING.
+string state
+int32 selected_id -1
+float64 distance -1.0
+float64 elapsed_seconds
+string message

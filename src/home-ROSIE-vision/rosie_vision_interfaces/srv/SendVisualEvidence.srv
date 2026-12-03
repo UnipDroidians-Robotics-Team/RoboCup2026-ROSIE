@@ -1,0 +1,7 @@
+# Ask Vision to send its latest fresh annotated frame to Interaction.
+string context
+---
+bool success
+string code
+string message
+string evidence_id

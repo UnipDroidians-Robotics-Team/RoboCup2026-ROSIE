@@ -1,0 +1,14 @@
+tracker_type: bytetrack
+track_high_thresh: 0.25
+track_low_thresh: 0.10
+# Nascer exige confiança maior; manter uma trajetória aceita até 0.10.
+new_track_thresh: 0.50
+# Frames processados (90 = ~6 s a 15 Hz); identidade usa sua janela menor.
+track_buffer: 90
+match_thresh: 0.80
+fuse_score: True
+# Recupera somente um ID perdido com detecção fraca atual, isolada e compatível.
+# Sem aumentar a confiança publicada, criar novos IDs ou extrapolar detecções.
+lost_recovery_frames: 45
+lost_recovery_seconds: 3.0
+lost_recovery_iou: 0.60

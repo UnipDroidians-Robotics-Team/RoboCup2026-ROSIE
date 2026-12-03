@@ -1,0 +1,33 @@
+object_memory:
+  ros__parameters:
+    memory_frame: odom
+    base_frame: base_footprint
+    remembered_radius: 1.0  # Distância XY de base_footprint ao centro de objetos lembrados.
+    robot_radius: 0.33  # Cobre todo o footprint com padding (46 x 46 cm); não é posição da câmera.
+    robot_tf_max_age: 1.0  # Não remover pela distância se a posição da base estiver antiga.
+    min_confidence: 0.6
+    confirmations: 3
+    clear_confirmations: 3
+    association_distance: 0.45
+    max_gap: 1.0
+    max_objects: 100
+    max_observation_age: 1.0
+    sync_tolerance: 0.1
+    protection_margin: 0.08
+    # Mesmo raio visível/lembrado, limitado a 1 m; nenhuma margem extra por perder a câmera.
+    clearing_voxel_size: 0.04  # Deve corresponder ao voxel_size de depth_navigation.yaml na Pandora.
+    min_obstacle_height: 0.08
+    max_obstacle_height: 1.8
+object_navigator:
+  ros__parameters:
+    base_frame: base_footprint
+    # Circumscribed radius of the current padded 46 x 46 cm footprint.
+    robot_radius: 0.33
+    default_clearance: 0.5
+    default_timeout: 120.0
+    costmap_timeout: 2.5
+    snapshot_timeout: 1.5
+    follow_status_timeout: 2.0
+    require_follow_status: true
+    explicit_position_max_age: 3.0
+    target_motion_tolerance: 0.25

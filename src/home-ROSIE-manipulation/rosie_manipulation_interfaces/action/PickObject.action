@@ -1,0 +1,47 @@
+# Pega um objeto na mesa/estante a frente do robo com o braco direito
+# (servidor: /rosie/manipulation/pick_object).
+#
+# A navegacao deve deixar o robo a ~1 m do movel, de frente para ele. No
+# fim, o objeto fica na garra, na postura de transporte.
+
+# Classe do YOLO, em ingles (ex.: "bottle", "cup", "apple"). Aceita alguns
+# sinonimos ("mug" -> "cup", "ball" -> "sports ball"). Pode ficar vazio se
+# object_id vier preenchido.
+string object_name
+
+# track_id da visao (/rosie/vision/objects ou /rosie/vision/find_object):
+# pega exatamente esse objeto. 0 = o mais visto da classe object_name. O id
+# so vale enquanto a visao estiver rodando (reiniciou, os numeros mudam).
+int32 object_id 0
+
+# false: a base nao anda. true: ajuste final de ~30-40 cm ate a mesa.
+bool allow_base_motion true
+---
+bool success
+
+# Vazio quando deu certo. Codigos (em ingles):
+#   invalid_command, busy, already_holding, canceled, moveit_unavailable,
+#   object_not_found, table_not_found, out_of_reach, base_blocked,
+#   planning_failed, object_dropped, timeout, internal_error
+string error_code
+
+# Explicacao para pessoas (em portugues)
+string message
+
+# O que foi pego: classe e track_id ("" e 0 quando nao pegou nada)
+string object_name
+int32 object_id
+
+# O que ficou na garra no fim ("" = nada; "unknown" = fechou em algo sem nome)
+string holding
+---
+# Etapa atual (em ingles): preparing, finding_object, finding_table,
+# approaching, grasping, lifting, carrying
+string stage
+
+# Explicacao da etapa (em portugues)
+string message
+
+# Objeto escolhido pela visao: vazio e 0 ate a visao achar o objeto
+string object_name
+int32 object_id

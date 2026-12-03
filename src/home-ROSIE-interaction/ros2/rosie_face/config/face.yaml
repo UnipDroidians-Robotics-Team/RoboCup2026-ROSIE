@@ -1,0 +1,22 @@
+rosie_face:
+  ros__parameters:
+    fullscreen: true
+    width: 800
+    height: 600
+    fps: 30
+    face_scale: 2.0
+    eyes_topic: /rosie/vision/eyes_target
+    persons_topic: /rosie/vision/persons
+    selected_id_topic: /rosie/vision/selected_person_id
+    say_topic: /rosie/interaction/say
+    say_timed_topic: /rosie/interaction/say_timed
+    speaking_topic: /rosie/interaction/speaking
+    observation_timeout_seconds: 0.8
+    require_synchronized_clock: false
+    gaze_timeout_seconds: 1.2
+    gaze_smoothing: 0.12
+    invert_gaze_x: true
+    invert_gaze_y: true
+    idle_enabled: false
+    blink_min_seconds: 2.8
+    blink_max_seconds: 6.0

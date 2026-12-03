@@ -1,0 +1,15 @@
+# Observe the configured depth ROI while the robot remains stationary.
+float64 timeout_seconds 60.0
+# Require a confirmed CLOSED -> OPEN transition, not an already open scene.
+bool require_closed true
+---
+bool success
+string code
+string message
+float32 distance_m -1.0
+---
+string state
+float32 distance_m -1.0
+float32 valid_fraction
+float64 elapsed_seconds
+string message

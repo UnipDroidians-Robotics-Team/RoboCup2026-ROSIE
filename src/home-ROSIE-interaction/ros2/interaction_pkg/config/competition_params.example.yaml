@@ -1,0 +1,34 @@
+# Configuracao SEGURA de referencia para a validacao ROSIE Interaction.
+# Nao usar em prova sem substituir as localizacoes/classes pelo contrato real.
+# O launch principal le este arquivo via ROSIE_RESTAURANT_PARAMS (nome legado).
+rosie_interaction:
+  ros__parameters:
+    navigation_follow.wait_for_door: false
+    # Entrance fica logo DENTRO; exit fica FORA, apos a porta indicada.
+    navigation_follow.entrance_location: "entrance"
+    navigation_follow.waypoint_1: "waypoint_1"
+    navigation_follow.waypoint_2: "waypoint_2"
+    navigation_follow.exit_location: "exit"
+
+    # Distancia de parada da ApproachPerson; nao exige ponto nomeado do grupo.
+    personal_recognition.approach_distance: 1.0
+
+    # Collection waypoint is used only by the full manipulation procedure.
+    # Recognition-only searches by camera/depth. Optional custom catalogue:
+    # object_recognition.catalog_path: "/absolute/path/to/tc_objects.yaml"
+    object_manipulation.collection_location: ""
+    object_manipulation.delivery_target: "table"
+    object_manipulation.auto_transfer: false
+    object_manipulation.allowed_classes: [""]
+
+    restaurant.bar_location: "bar"
+    restaurant.add_location_service: "/rosie/maps/add_location"
+    restaurant.map_frame: "map"
+    restaurant.base_frame: "base_link"
+    restaurant.table_prefix: "restaurant_table"
+    restaurant.menu_items: [""]
+    restaurant.auto_pick: false
+    restaurant.pick_class_map: [""]
+    restaurant.pick_allow_base_motion: false
+    restaurant.tray_execution_enabled: false
+    restaurant.tray_object_id_verified: false

@@ -1,0 +1,12 @@
+depth_obstacles:
+  ros__parameters:
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    info_topic: /camera/camera/color/camera_info
+    cloud_topic: /rosie/navigation/depth/points
+    persons_topic: /rosie/vision/persons
+    max_rate: 8.0
+    max_image_age: 0.5
+    pixel_stride: 4
+    min_depth: 0.2
+    max_depth: 6.0
+    voxel_size: 0.04

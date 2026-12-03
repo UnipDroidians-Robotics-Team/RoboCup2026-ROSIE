@@ -1,0 +1,18 @@
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Editor / OS junk
+*.swp
+*~
+.DS_Store
+
+# Logs e saídas locais
+*.log
+*.tmp
+
+# Private face profiles and runtime evidence stay on the robot.
+rosie_perception/data/people/*
+!rosie_perception/data/people/.gitkeep
+rosie_perception/data/log/*
+!rosie_perception/data/log/.gitkeep

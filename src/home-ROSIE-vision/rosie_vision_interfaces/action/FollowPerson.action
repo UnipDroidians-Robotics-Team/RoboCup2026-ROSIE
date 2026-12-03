@@ -1,0 +1,19 @@
+# Continuous follow. Ends on cancellation, timeout or failure, not on arrival.
+string name
+int32 id -1
+float64 timeout_seconds 300.0
+float64 target_loss_timeout 5.0
+---
+bool success
+string code
+string message
+int32 selected_id -1
+float64 final_distance -1.0
+---
+# Uppercase states. TARGET_LOST is emitted once when target_loss_timeout
+# expires, before STOPPING/result. WAITING_TARGET can recover to FOLLOWING.
+string state
+int32 selected_id -1
+float64 distance -1.0
+float64 elapsed_seconds
+string message
